@@ -1,0 +1,26 @@
+// The finish gate's 32x8 LED matrix.
+//   Ready:   next runner's name (scrolls if too long), "READY" or "DONE"
+//   Running: running clock in tenths, e.g. "4.3"
+//   Result:  the time in hundredths, e.g. "4.37"; alternates with "PB!" for a personal best
+#pragma once
+#include <MD_MAX72xx.h>
+#include <MD_Parola.h>
+
+#include "Brain.h"
+
+class Display {
+ public:
+  void begin(uint8_t brightness);
+  void setBrightness(uint8_t b);
+  void show(const DisplayInfo& info);
+  void update(uint64_t nowUs);
+
+ private:
+  void showText(const char* text);
+  DisplayInfo info_;
+  char buf_[40];
+  char shown_[40];
+  bool scrolling_ = false;
+  uint32_t lastMs_ = 0;
+  bool pbPhase_ = false;
+};
