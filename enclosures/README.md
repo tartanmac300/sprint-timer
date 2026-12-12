@@ -16,7 +16,7 @@ All three sit on top of a FORZA mini slalom pole.
 | `stl/pole_mount_25mm.stl` or `_34mm` | 2 | Pick the one that matches the poles |
 | `stl/reflector_holder_25mm.stl` or `_34mm` | 2 | Holds the reflector at the sensor's beam height |
 
-The box is about 170 x 115 x 82mm and the lid about 175 x 112mm, so a 220 x 220 bed is plenty.
+The box is about 170 x 115 x 77mm and the lid about 175 x 112mm, so a 220 x 220 bed is plenty.
 Use 3–4 walls/perimeters and 25% infill on the pole mounts and reflector holders.
 
 ## Hardware

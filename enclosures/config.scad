@@ -17,7 +17,7 @@ wall       = 2.4;
 floor_t    = 2.4;
 in_l       = 165;   // inside length (along the beam, sensor end to USB end)
 in_w       = 102;   // inside width (fits the board tray beside the LED matrix posts)
-in_h       = 80;    // inside height (floor top to wall top)
+in_h       = 75;    // inside height (floor top to wall top); keep the window below the lid skirt
 
 // ---------- Lid ----------
 lid_top    = 2.4;
@@ -26,8 +26,9 @@ lid_gap    = 0.35;  // gap between skirt and box wall
 skirt      = 14;    // how far the lid skirt hangs down the outside of the box
 plug       = 5;     // locating rim that drops inside the walls
 
-// ---------- Power bank (MEASURE) ----------
-bank       = [150, 75, 28];   // length, width, thickness; lies flat on the floor
+// ---------- Power bank ----------
+bank       = [110, 72, 18];   // Veektomx VT103: 107 x 69 x 15 listed, plus clearance. Lies flat,
+                              // ports facing the USB end, leaving ~55mm for the plugs and cables
 bank_slot  = [40, 16];        // slot in the USB end wall for charging/cables
 bank_slot_z = 6;              // slot bottom, above the floor top
 
@@ -41,18 +42,18 @@ tray_fence = 5;               // height of the low fence that keeps the board in
 // ---------- E3F-R2N1 retro-reflective sensor ----------
 sensor_d     = 18;            // M18 x 1 thread
 sensor_hole  = sensor_d + 0.6;
-sensor_z     = 52;            // sensor axis height above the box underside
+sensor_z     = 44;            // sensor axis height above the box underside
 
 // ---------- MAX7219 4-in-1 LED matrix (finish unit) (MEASURE) ----------
-matrix       = [130, 32, 14]; // length, height (measured 12 Dec 2026), depth incl. PCB (MEASURE depth)
+matrix       = [130, 32, 15]; // length, height, depth LED front to PCB back (all measured 12 Dec 2026)
 matrix_pin_gap = 18;          // opening in one post for the header pins and jumper wires
 matrix_pin_side = 1;          // 0 = sensor end, 1 = USB end
-matrix_z     = 50;            // window centre height above the box underside
+matrix_z     = 44;            // window centre height above the box underside
 window_margin = 1;            // window overlap onto the LED edges
 
 // ---------- Buzzer module (MH-FMD, 12mm buzzer) ----------
 buzzer_d     = 12;
-buzzer_z     = 45;
+buzzer_z     = 40;
 buzzer_x     = 30;            // along the back wall, from the sensor end
 
 // ---------- Reflector (MEASURE) ----------
