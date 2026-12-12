@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+src/finish/web_index.h
+tools/sim/node_modules/
+tools/sim/sim-data/

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Sprint Timer</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #fff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+    --go: #15803d; --go-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+    --bad: #b91c1c; --bad-bg: #fee2e2; --accent: #1d4ed8; --accent-bg: #dbeafe; --pb: #a21caf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding-bottom: 76px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff;
+    display: flex; gap: 6px; align-items: center; padding: 8px 10px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 auto 0 0; }
+  .pill { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #334155; }
+  .pill.ok { background: var(--go); } .pill.bad { background: var(--bad); } .pill.warn { background: var(--warn); }
+  main { max-width: 640px; margin: 0 auto; padding: 10px; }
+  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+  .card h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .hero { text-align: center; padding: 18px 12px; }
+  .hero .label { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .hero .big { font-size: 64px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; margin: 4px 0; word-break: break-word; }
+  .hero .sub { font-size: 18px; color: var(--muted); }
+  .hero.ready { background: var(--go-bg); } .hero.ready .label { color: var(--go); }
+  .hero.running { background: var(--accent-bg); } .hero.running .label { color: var(--accent); }
+  .hero.result .label { color: var(--muted); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    background: var(--pb); color: #fff; vertical-align: middle; margin-left: 4px; }
+  .hero .badge { font-size: 22px; padding: 4px 12px; border-radius: 10px; }
+  .warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-weight: 600; }
+  .errbox { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-weight: 600; }
+  button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 11px 14px;
+    background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.secondary, .btn.secondary { background: var(--line); color: var(--ink); }
+  button.danger { background: var(--bad); }
+  button.small { padding: 6px 10px; font-size: 14px; }
+  button:disabled { opacity: .45; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > .grow { flex: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 99px; padding: 7px 12px; font-weight: 600; }
+  .chip.next { border-color: var(--go); background: var(--go-bg); }
+  .chip.done { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  td.times { font-size: 13px; color: var(--muted); }
+  .list-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .list-item:last-child { border-bottom: 0; }
+  .list-item .t { font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; min-width: 72px; }
+  .muted { color: var(--muted); }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  label.check { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 6px 0; }
+  input[type=text], input[type=number], input[type=password], input[type=url], select {
+    font: inherit; width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: flex; background: #fff;
+    border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; background: none; color: var(--muted); border-radius: 0; padding: 12px 4px 14px; font-size: 14px; }
+  nav button.on { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+  #big { position: fixed; inset: 0; z-index: 20; background: #000; color: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  #big .who { font-size: 9vw; font-weight: 700; color: #94a3b8; }
+  #big .t { font-size: 26vw; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+  #big .pbbig { font-size: 12vw; font-weight: 900; color: #f0abfc; }
+  #big .tap { position: absolute; bottom: 16px; color: #475569; font-size: 14px; }
+  #toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 30; background: var(--ink);
+    color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; max-width: 90vw; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sprint Timer</h1>
+  <span id="pConn" class="pill">Connecting…</span>
+  <span id="pStart" class="pill">Start gate</span>
+  <span id="pFinish" class="pill">Finish gate</span>
+</header>
+
+<main>
+  <div id="offline" class="errbox hidden">Not connected to the finish gate. Check the phone is on the "SprintTimer" Wi-Fi.</div>
+  <div id="gateWarn" class="warnbox hidden"></div>
+
+  <!-- LIVE -->
+  <section id="tab-live">
+    <div id="hero" class="card hero">
+      <div class="label" id="heroLabel">–</div>
+      <div class="big" id="heroBig">–</div>
+      <div class="sub" id="heroSub"></div>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <button id="btnSkip" class="secondary">Skip runner</button>
+      <button id="btnCancel" class="danger hidden">Cancel run</button>
+      <span class="grow"></span>
+      <button id="btnBig" class="secondary">Big screen</button>
+    </div>
+    <div id="noSession" class="card hidden">
+      <b>No session running.</b> Runs are timed but not saved.
+      <div class="row" style="margin-top:8px"><button onclick="showTab('session')">Start a session</button></div>
+    </div>
+    <div id="nextCard" class="card hidden">
+      <h2>Up next (tap to change)</h2>
+      <div id="nextChips" class="chips"></div>
+    </div>
+    <div id="boardCard" class="card hidden">
+      <h2 id="boardTitle">Session</h2>
+      <table>
+        <thead><tr><th>Player</th><th>Times</th><th class="num">Best</th><th class="num">Avg</th></tr></thead>
+        <tbody id="board"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Recent runs</h2>
+      <div id="recent"><div class="muted">No runs yet.</div></div>
+    </div>
+    <div class="card">
+      <details id="bench">
+        <summary>Bench test (no lasers needed)</summary>
+        <p class="hint">Simulate beam breaks. You can also press the BOOT button on either board.</p>
+        <div class="row">
+          <button id="btnSimStart">Test start</button>
+          <button id="btnSimFinish">Test finish</button>
+        </div>
+        <p class="hint" id="syncErr"></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- SESSION -->
+  <section id="tab-session" class="hidden">
+    <div id="sessActive" class="card hidden">
+      <h2>Current session</h2>
+      <div id="sessSummary"></div>
+      <div class="row" style="margin-top:10px"><button id="btnEnd" class="danger">End session</button></div>
+    </div>
+    <div class="card">
+      <h2>New session</h2>
+      <label for="nsDist">Distance (metres)</label>
+      <input id="nsDist" type="number" min="1" max="400" inputmode="numeric">
+      <label for="nsRuns">Runs per player</label>
+      <select id="nsRuns">
+        <option value="1">1 (single run)</option><option value="2">2</option><option value="3" selected>3</option>
+        <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+        <option value="8">8</option><option value="10">10</option><option value="0">Unlimited</option>
+      </select>
+      <label>Players (in running order)</label>
+      <div class="row" style="margin-bottom:4px">
+        <button class="small secondary" id="nsAll">All</button>
+        <button class="small secondary" id="nsNone">None</button>
+      </div>
+      <div id="nsPlayers"></div>
+      <div class="row" style="margin-top:12px"><button id="btnStartSession">Start session</button></div>
+      <p class="hint">Starting a new session ends the current one. Runners take turns in the order above; you can change who's next on the Live tab.</p>
+    </div>
+  </section>
+
+  <!-- SQUAD -->
+  <section id="tab-squad" class="hidden">
+    <div class="card">
+      <h2>Add player</h2>
+      <div class="row">
+        <input id="newName" type="text" class="grow" maxlength="24" placeholder="First name or initials" style="flex:1;width:auto">
+        <button id="btnAdd">Add</button>
+      </div>
+      <p class="hint">Use first names or initials only. Players added in the Google Sheet appear here after a sync.</p>
+    </div>
+    <div class="card">
+      <h2>Squad</h2>
+      <div id="squad"></div>
+    </div>
+    <div id="histCard" class="card hidden">
+      <div class="row"><h2 class="grow" id="histTitle" style="margin:0">History</h2><button class="small secondary" id="histClose">Close</button></div>
+      <div id="histBody"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>Google Sheets</h2>
+      <div id="syncInfo" class="muted"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnSync">Sync now</button>
+        <a class="btn secondary" href="/runs.csv">Download all runs (CSV)</a>
+      </div>
+      <p class="hint">Sync works at home: the finish gate joins your home Wi-Fi, uploads new runs and fetches the squad list. The phone may briefly drop off the SprintTimer network while it does.</p>
+    </div>
+    <form id="settingsForm" class="card">
+      <h2>Settings</h2>
+      <label for="sDist">Default distance (m)</label><input id="sDist" name="defaultDistance" type="number" min="1" max="400">
+      <label class="check"><input type="checkbox" name="sensorInvert"> Invert sensor (tick if the app shows the beam broken when it's clear)</label>
+      <label for="sMin">Ignore finish for the first (ms)</label><input id="sMin" name="minRunMs" type="number" min="200" max="20000">
+      <div class="hint">Stops someone walking through the finish from ending a run straight away.</div>
+      <label for="sMax">Cancel a run with no finish after (ms)</label><input id="sMax" name="maxRunMs" type="number" min="5000" max="120000">
+      <label for="sCool">Show result for (ms) before re-arming</label><input id="sCool" name="cooldownMs" type="number" min="500" max="30000">
+      <label for="sBright">LED display brightness (0–15)</label><input id="sBright" name="brightness" type="number" min="0" max="15">
+      <h2 style="margin-top:18px">Home Wi-Fi and Sheet</h2>
+      <label for="sHs">Home Wi-Fi name</label><input id="sHs" name="homeSsid" type="text" autocomplete="off">
+      <label for="sHp">Home Wi-Fi password</label><input id="sHp" name="homePass" type="password" autocomplete="off">
+      <label for="sUrl">Apps Script web app URL</label><input id="sUrl" name="sheetUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="sKey">Sheet key (must match the script)</label><input id="sKey" name="sheetKey" type="text" autocomplete="off">
+      <h2 style="margin-top:18px">Pitch hotspot</h2>
+      <label for="sAs">Hotspot name</label><input id="sAs" name="apSsid" type="text">
+      <label for="sAp">Hotspot password (8+ characters)</label><input id="sAp" name="apPass" type="text">
+      <div class="hint">Hotspot changes take effect when the finish gate is next switched on.</div>
+      <div class="row" style="margin-top:14px"><button type="submit">Save settings</button></div>
+    </form>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="live" class="on">Live</button>
+  <button data-tab="session">Session</button>
+  <button data-tab="squad">Squad</button>
+  <button data-tab="settings">Settings</button>
+</nav>
+
+<div id="big" class="hidden">
+  <div class="who" id="bigWho"></div>
+  <div class="t" id="bigT"></div>
+  <div class="pbbig" id="bigPb"></div>
+  <div class="tap">Tap to close</div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (ms) => (ms / 1000).toFixed(2);
+const fmtTenths = (ms) => (Math.floor(ms / 100) / 10).toFixed(1);
+
+let S = null;          // latest state from the finish gate
+let G = null;          // latest gate status
+let ws = null, wsOk = false, retry = 500;
+let runStartLocal = 0; // performance.now() when the current run started
+let histPlayer = 0;
+let settingsDirty = false;
+
+function send(obj) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+  else toast("Not connected to the finish gate");
+}
+
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onopen = () => { wsOk = true; retry = 500; send({ cmd: "hello", epoch: Date.now() }); renderConn(); };
+  ws.onclose = () => { wsOk = false; renderConn(); setTimeout(connect, retry); retry = Math.min(retry * 2, 5000); };
+  ws.onerror = () => ws.close();
+  ws.onmessage = (e) => {
+    let m;
+    try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.t === "state") { onState(m); }
+    else if (m.t === "gates") { G = m; renderGates(); }
+    else if (m.t === "history") { renderHistory(m); }
+    else if (m.t === "error") { toast(m.msg); }
+  };
+}
+
+function onState(m) {
+  const prev = S;
+  S = m;
+  if (m.phase === "running") runStartLocal = performance.now() - (m.elapsedMs || 0);
+  // Fresh result: flash the big screen if it's open, buzz the phone.
+  if (m.last && (!prev || !prev.last || prev.last.timeMs !== m.last.timeMs || prev.last.id !== m.last.id) && m.phase === "result") {
+    if (navigator.vibrate) navigator.vibrate(m.last.pb ? [80, 60, 80, 60, 200] : 150);
+  }
+  render();
+}
+
+function name(id) {
+  if (!S || !id) return "";
+  const p = S.players.find((x) => x.id === id);
+  return p ? p.name : "?";
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.add("hidden"), 3500);
+}
+
+// Two-tap confirm for destructive buttons (no blocking dialogs).
+function confirmTap(btn, label, action) {
+  if (btn.dataset.armed) { delete btn.dataset.armed; action(); return; }
+  const old = btn.textContent;
+  btn.dataset.armed = "1";
+  btn.textContent = label;
+  setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = old; } }, 3000);
+}
+
+// ------------------------------------------------------------------ rendering
+
+function renderConn() {
+  $("pConn").textContent = wsOk ? "Connected" : "Offline";
+  $("pConn").className = "pill " + (wsOk ? "ok" : "bad");
+  $("offline").classList.toggle("hidden", wsOk);
+}
+
+function renderGates() {
+  if (!G) return;
+  const s = G.start, f = G.finish;
+  $("pStart").textContent = !s.linked ? "Start: no link" : s.broken ? "Start: beam broken" : "Start: OK";
+  $("pStart").className = "pill " + (!s.linked ? "bad" : s.broken ? "warn" : "ok");
+  $("pFinish").textContent = f.broken ? "Finish: beam broken" : "Finish: OK";
+  $("pFinish").className = "pill " + (f.broken ? "warn" : "ok");
+  const warns = [];
+  if (!s.linked) warns.push("Start gate not connected. Is it switched on and within range?");
+  if (s.linked && s.blocked) warns.push("Start beam blocked: check the sensor is lined up with its reflector.");
+  if (f.blocked) warns.push("Finish beam blocked: check the sensor is lined up with its reflector.");
+  $("gateWarn").textContent = warns.join(" ");
+  $("gateWarn").classList.toggle("hidden", warns.length === 0);
+  $("syncErr").textContent = s.linked ? "Clock sync between gates: ±" + (s.errUs / 1000).toFixed(2) + " ms" : "";
+}
+
+function render() {
+  if (!S) return;
+  renderLive();
+  renderSession();
+  renderSquad();
+  renderSettings();
+}
+
+function renderLive() {
+  const hero = $("hero"), sess = S.session;
+  hero.className = "card hero " + S.phase;
+  $("btnCancel").classList.toggle("hidden", S.phase !== "running");
+  $("btnSkip").classList.toggle("hidden", !sess || S.phase === "running");
+  if (S.phase === "ready") {
+    $("heroLabel").textContent = "Ready";
+    if (sess && sess.next) { $("heroBig").textContent = name(sess.next); $("heroSub").textContent = "is up next · " + sess.distance + " m"; }
+    else if (sess && sess.complete) { $("heroBig").textContent = "Done!"; $("heroSub").textContent = "Everyone has finished. Tap a player below for an extra run."; }
+    else { $("heroBig").textContent = "Go when ready"; $("heroSub").textContent = sess ? "Pick who's next below" : "Test run: not saved"; }
+  } else if (S.phase === "running") {
+    $("heroLabel").textContent = S.runner ? name(S.runner) + " running" : "Running";
+    $("heroSub").textContent = "";
+  } else {
+    const l = S.last;
+    $("heroLabel").textContent = l && l.player ? name(l.player) + (l.runNo ? " · run " + l.runNo : "") : "Test run";
+    $("heroBig").innerHTML = l ? fmt(l.timeMs) + (l.pb ? ' <span class="badge">PB</span>' : "") : "–";
+    $("heroSub").textContent = "seconds";
+  }
+
+  $("noSession").classList.toggle("hidden", !!sess);
+  $("nextCard").classList.toggle("hidden", !sess);
+  $("boardCard").classList.toggle("hidden", !sess);
+  if (sess) {
+    $("nextChips").innerHTML = sess.rows.map((r) => {
+      const n = r.times.length, of = sess.runsPer ? "/" + sess.runsPer : "";
+      const cls = r.player === sess.next ? "chip next" : sess.runsPer && n >= sess.runsPer ? "chip done" : "chip";
+      return `<button class="${cls}" data-next="${r.player}">${esc(name(r.player))} <span class="muted">${n}${of}</span></button>`;
+    }).join("");
+    $("boardTitle").textContent = `Session · ${sess.distance} m · ${sess.runsPer ? sess.runsPer + " run" + (sess.runsPer > 1 ? "s" : "") + " each" : "unlimited runs"}`;
+    const rows = [...sess.rows].sort((a, b) => (a.best || 1e9) - (b.best || 1e9));
+    $("board").innerHTML = rows.map((r) => `<tr>
+        <td><b>${esc(name(r.player))}</b>${r.pb ? '<span class="badge">PB</span>' : ""}</td>
+        <td class="times">${r.times.map(fmt).join(", ") || "–"}</td>
+        <td class="num"><b>${r.best ? fmt(r.best) : "–"}</b></td>
+        <td class="num">${r.avg ? fmt(r.avg) : "–"}</td></tr>`).join("");
+  }
+
+  $("recent").innerHTML = S.recent.length ? S.recent.map((r) => `<div class="list-item">
+      <span class="t">${fmt(r.timeMs)}</span>
+      <span class="grow" style="flex:1">${r.player ? esc(name(r.player)) : '<span class="muted">Test run</span>'}${r.runNo ? ' <span class="muted">run ' + r.runNo + "</span>" : ""}${r.pb ? '<span class="badge">PB</span>' : ""}</span>
+      ${r.id ? `<button class="small secondary" data-del="${r.id}">Delete</button>` : ""}
+    </div>`).join("") : '<div class="muted">No runs yet.</div>';
+
+  renderBig();
+}
+
+function renderBig() {
+  if ($("big").classList.contains("hidden") || !S) return;
+  const sess = S.session;
+  if (S.phase === "running") { $("bigWho").textContent = S.runner ? name(S.runner) : ""; $("bigPb").textContent = ""; }
+  else if (S.phase === "result" && S.last) {
+    $("bigWho").textContent = S.last.player ? name(S.last.player) : "Test run";
+    $("bigT").textContent = fmt(S.last.timeMs);
+    $("bigPb").textContent = S.last.pb ? "NEW PB!" : "";
+  } else {
+    $("bigWho").textContent = "Up next";
+    $("bigT").textContent = sess && sess.next ? name(sess.next) : "Ready";
+    $("bigPb").textContent = "";
+  }
+  $("bigT").style.fontSize = S.phase === "ready" ? "14vw" : "";
+}
+
+function tickClock() {
+  if (S && S.phase === "running") {
+    const t = fmtTenths(performance.now() - runStartLocal);
+    $("heroBig").textContent = t;
+    if (!$("big").classList.contains("hidden")) $("bigT").textContent = t;
+  }
+  requestAnimationFrame(tickClock);
+}
+
+function renderSession() {
+  const sess = S.session;
+  $("sessActive").classList.toggle("hidden", !sess);
+  if (sess) {
+    const runs = sess.rows.reduce((a, r) => a + r.times.length, 0);
+    $("sessSummary").innerHTML = `${sess.distance} m · ${sess.runsPer || "unlimited"} run(s) each · ${sess.rows.length} players · ${runs} runs so far${sess.complete ? " · <b>complete</b>" : ""}`;
+  }
+  if (!$("nsDist").value) $("nsDist").value = S.settings.defaultDistance;
+  // Keep ticks the coach has already made when the list re-renders.
+  const box = $("nsPlayers");
+  const ticked = new Set([...box.querySelectorAll("input:checked")].map((i) => +i.value));
+  const fresh = !box.dataset.init;
+  const active = S.players.filter((p) => p.active);
+  box.innerHTML = active.length ? active.map((p) =>
+    `<label class="check"><input type="checkbox" value="${p.id}" ${fresh || ticked.has(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")
+    : '<div class="muted">No players yet: add them on the Squad tab.</div>';
+  if (active.length) box.dataset.init = "1";
+}
+
+function renderSquad() {
+  $("squad").innerHTML = S.players.length ? S.players.map((p) => `<div class="list-item">
+      <span style="flex:1"><b>${esc(p.name)}</b>${p.active ? "" : ' <span class="muted">(inactive)</span>'}</span>
+      <button class="small" data-hist="${p.id}">History</button>
+      <button class="small secondary" data-ren="${p.id}">Rename</button>
+      <button class="small secondary" data-act="${p.id}">${p.active ? "Hide" : "Show"}</button>
+    </div>`).join("") : '<div class="muted">No players yet.</div>';
+}
+
+function renderHistory(m) {
+  if (m.player !== histPlayer) return;
+  $("histCard").classList.remove("hidden");
+  $("histTitle").textContent = name(m.player) + " · history";
+  if (!m.runs.length) { $("histBody").innerHTML = '<div class="muted">No runs yet.</div>'; return; }
+  const byDist = {};
+  m.runs.forEach((r) => (byDist[r.distance] = byDist[r.distance] || []).push(r));
+  let html = "";
+  Object.keys(byDist).sort((a, b) => a - b).forEach((d) => {
+    const runs = byDist[d];
+    const best = Math.min(...runs.map((r) => r.timeMs));
+    html += `<h3 style="margin:12px 0 4px">${d} m · PB <span style="color:var(--pb)">${fmt(best)}</span> · ${runs.length} runs</h3><table><tbody>`;
+    let lastSess = -1;
+    runs.slice().reverse().forEach((r) => {
+      const date = r.epoch ? new Date(r.epoch * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" }) : "";
+      html += `<tr><td class="muted">${r.session !== lastSess ? date : ""}</td><td>run ${r.runNo}</td><td class="num"><b>${fmt(r.timeMs)}</b>${r.timeMs === best ? '<span class="badge">PB</span>' : ""}</td></tr>`;
+      lastSess = r.session;
+    });
+    html += "</tbody></table>";
+  });
+  $("histBody").innerHTML = html;
+}
+
+function renderSettings() {
+  const sy = S.sync;
+  $("syncInfo").textContent = `${sy.unsynced} run(s) not yet uploaded.` + (sy.status ? " Last: " + sy.status : "");
+  if (settingsDirty) return; // don't overwrite what the coach is typing
+  const f = $("settingsForm");
+  for (const [k, v] of Object.entries(S.settings)) {
+    const el = f.elements[k];
+    if (!el) continue;
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+  }
+}
+
+// ------------------------------------------------------------------ events
+
+function showTab(t) {
+  document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("hidden", s.id !== "tab-" + t));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+
+document.body.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.next) send({ cmd: "setNext", player: +b.dataset.next });
+  else if (b.dataset.del) confirmTap(b, "Sure?", () => send({ cmd: "deleteRun", id: +b.dataset.del }));
+  else if (b.dataset.hist) { histPlayer = +b.dataset.hist; send({ cmd: "history", player: histPlayer }); }
+  else if (b.dataset.act) {
+    const p = S.players.find((x) => x.id === +b.dataset.act);
+    if (p) send({ cmd: "updatePlayer", id: p.id, active: !p.active });
+  } else if (b.dataset.ren) {
+    const p = S.players.find((x) => x.id === +b.dataset.ren);
+    const n = p && prompt("New name for " + p.name, p.name);
+    if (n && n.trim()) send({ cmd: "updatePlayer", id: p.id, name: n.trim() });
+  }
+});
+
+$("btnSkip").onclick = () => send({ cmd: "skip" });
+$("btnCancel").onclick = (e) => confirmTap(e.target, "Cancel run?", () => send({ cmd: "cancelRun" }));
+$("btnSimStart").onclick = () => send({ cmd: "simStart" });
+$("btnSimFinish").onclick = () => send({ cmd: "simFinish" });
+$("btnBig").onclick = () => {
+  $("big").classList.remove("hidden");
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  renderBig();
+};
+$("big").onclick = () => {
+  $("big").classList.add("hidden");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+};
+$("btnEnd").onclick = (e) => confirmTap(e.target, "Tap again to end", () => send({ cmd: "endSession" }));
+$("nsAll").onclick = () => $("nsPlayers").querySelectorAll("input").forEach((i) => (i.checked = true));
+$("nsNone").onclick = () => $("nsPlayers").querySelectorAll("input").forEach((i) => (i.checked = false));
+$("btnStartSession").onclick = () => {
+  const players = [...$("nsPlayers").querySelectorAll("input:checked")].map((i) => +i.value);
+  if (!players.length) return toast("Pick at least one player");
+  send({ cmd: "newSession", distance: +$("nsDist").value, runsPer: +$("nsRuns").value, players });
+  showTab("live");
+};
+$("btnAdd").onclick = () => {
+  const n = $("newName").value.trim();
+  if (!n) return;
+  send({ cmd: "addPlayer", name: n });
+  $("newName").value = "";
+  $("nsPlayers").dataset.init = ""; // new player ticked by default
+};
+$("newName").onkeydown = (e) => { if (e.key === "Enter") $("btnAdd").click(); };
+$("histClose").onclick = () => { histPlayer = 0; $("histCard").classList.add("hidden"); };
+$("btnSync").onclick = () => send({ cmd: "syncNow" });
+$("settingsForm").oninput = () => (settingsDirty = true);
+$("settingsForm").onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target, out = {};
+  for (const el of f.elements) {
+    if (!el.name) continue;
+    out[el.name] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
+  }
+  send({ cmd: "saveSettings", settings: out });
+  settingsDirty = false;
+  toast("Settings saved");
+};
+
+renderConn();
+connect();
+requestAnimationFrame(tickClock);
+</script>
+</body>
+</html>

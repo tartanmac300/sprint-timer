@@ -1,0 +1,7 @@
+{
+  "name": "sprint-timer-sim",
+  "private": true,
+  "description": "Runs the finish gate's logic on a PC so the phone app can be tried without hardware",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}
