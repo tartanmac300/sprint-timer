@@ -90,7 +90,9 @@ const uint16_t kError[] = {500, 150, 500, 0};
 
 void Buzzer::begin(uint8_t pin) {
   pin_ = pin;
-  digitalWrite(pin, HIGH);  // silent before switching to output
+  // The module sounds when its I/O pin is low. Pull it up first so it stays
+  // quiet, then switch to an output driven high (silent).
+  pinMode(pin, INPUT_PULLUP);
   pinMode(pin, OUTPUT);
   set(false);
 }
