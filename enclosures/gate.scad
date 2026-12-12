@@ -20,10 +20,11 @@ finish = true;      // true: finish unit (LED matrix window); false: start unit
 
 // Status LED: the board's onboard RGB LED shows through a thin spot in the lid.
 led_spot   = true;
-led_spot_d = 8;
+led_spot_d = 10;
 led_skin   = 0.6;   // lid thickness left over the LED (light passes, rain doesn't)
-// LED position, in box inside coordinates (x from sensor end, y from front wall)
-led_xy     = [in_l - board[0]/2, in_w - board[1]/2];
+// LED position, in box inside coordinates (x from sensor end, y from front wall).
+// On the S3 KIT board the RGB LED is about 24mm in from the USB end, near the middle.
+led_xy     = [in_l - 3 - 3 - 24, in_w - 3 - board[1]/2];
 
 eps = 0.01;
 

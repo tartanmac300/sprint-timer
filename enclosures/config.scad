@@ -16,7 +16,7 @@ socket_wall     = 3;
 wall       = 2.4;
 floor_t    = 2.4;
 in_l       = 165;   // inside length (along the beam, sensor end to USB end)
-in_w       = 95;    // inside width (power bank + LED matrix posts side by side)
+in_w       = 102;   // inside width (fits the board tray beside the LED matrix posts)
 in_h       = 80;    // inside height (floor top to wall top)
 
 // ---------- Lid ----------
@@ -32,7 +32,9 @@ bank_slot  = [40, 16];        // slot in the USB end wall for charging/cables
 bank_slot_z = 6;              // slot bottom, above the floor top
 
 // ---------- ESP32-S3 on screw-terminal adapter (MEASURE) ----------
-board      = [72, 62, 32];    // length, width, height with board plugged in
+board      = [88, 74, 32];    // length (along the terminal blocks), width, height with ESP32 plugged in (height: MEASURE)
+                              // measured from photo 12 Dec 2026: PCB 81x72, terminal blocks overhang to ~86 long
+                              // USB-C ports at one short end: they face the USB end wall
 tray_t     = 2.4;
 tray_fence = 5;               // height of the low fence that keeps the board in place
 
