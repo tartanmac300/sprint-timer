@@ -2,7 +2,7 @@
 // Every size is in millimetres. Change a value here, then re-run render.sh.
 // Values marked (MEASURE) are best guesses until the real parts are measured.
 
-// ---------- Printing ----------
+// ---------- Printing (Bambu A1, 256mm bed, 0.4mm nozzle) ----------
 clear      = 0.4;   // general fit clearance added to pockets and holes
 $fn        = 64;
 
@@ -32,7 +32,7 @@ bank_slot  = [40, 16];        // slot in the USB end wall for charging/cables
 bank_slot_z = 6;              // slot bottom, above the floor top
 
 // ---------- ESP32-S3 on screw-terminal adapter (MEASURE) ----------
-board      = [88, 74, 32];    // length (along the terminal blocks), width, height with ESP32 plugged in (height: MEASURE)
+board      = [88, 74, 23];    // length (along the terminal blocks), width, height with ESP32 plugged in (~20mm measured + margin)
                               // measured from photo 12 Dec 2026: PCB 81x72, terminal blocks overhang to ~86 long
                               // USB-C ports at one short end: they face the USB end wall
 tray_t     = 2.4;
@@ -44,7 +44,9 @@ sensor_hole  = sensor_d + 0.6;
 sensor_z     = 52;            // sensor axis height above the box underside
 
 // ---------- MAX7219 4-in-1 LED matrix (finish unit) (MEASURE) ----------
-matrix       = [128, 32, 14]; // length, height, total depth incl. PCB and pins
+matrix       = [130, 32, 14]; // length, height (measured 12 Dec 2026), depth incl. PCB (MEASURE depth)
+matrix_pin_gap = 18;          // opening in one post for the header pins and jumper wires
+matrix_pin_side = 1;          // 0 = sensor end, 1 = USB end
 matrix_z     = 50;            // window centre height above the box underside
 window_margin = 1;            // window overlap onto the LED edges
 

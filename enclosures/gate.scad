@@ -56,10 +56,18 @@ module display_rails() {
             cube([4, d + 2.4, top - floor_t]);
             translate([side == 0 ? 2 : -eps, -eps, slot_z - floor_t])
                 cube([2 + eps, d, top]);
+            // opening right through the post, from below the header pins to the top
+            if (side == matrix_pin_side)
+                translate([-eps, -eps, matrix_z - matrix_pin_gap/2 - floor_t])
+                    cube([4 + 2*eps, d + 2.4 + eps, top]);   // open to the top: no overhang
         }
-        // lip behind the PCB edge
-        translate([wall + (side == 0 ? x + 2 : x - 3), wall + d, floor_t])
+        // lip behind the PCB edge (split around the pin opening)
+        translate([wall + (side == 0 ? x + 2 : x - 3), wall + d, floor_t]) difference() {
             cube([5, 2.4, top - floor_t]);
+            if (side == matrix_pin_side)
+                translate([-eps, -eps, matrix_z - matrix_pin_gap/2 - floor_t])
+                    cube([5 + 2*eps, 2.4 + 2*eps, top]);
+        }
     }
 }
 
