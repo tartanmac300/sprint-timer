@@ -17,10 +17,13 @@ class Display {
 
  private:
   void showText(const char* text);
+  void refreshConfig();
   DisplayInfo info_;
   char buf_[40];
   char shown_[40];
   bool scrolling_ = false;
   uint32_t lastMs_ = 0;
+  uint32_t lastRefreshMs_ = 0;
+  uint8_t brightness_ = 4;
   bool pbPhase_ = false;
 };
