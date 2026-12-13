@@ -31,6 +31,10 @@ If the boost cable is used, the sensor's signal wire only ever pulls the pin to 
 
 Use the pins on the end of the display marked DIN (the other end is DOUT).
 
+If only the first panel shows text and the others show random dots:
+1. Check the five wires are firmly on and as short as practical.
+2. Try moving the display's **VCC** from **5V** to **3V3**. The MAX7219 then reads the ESP32's 3.3 V signals reliably; the display is a little dimmer.
+
 ## On the board itself
 
 | | |

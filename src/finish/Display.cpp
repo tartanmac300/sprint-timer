@@ -1,10 +1,13 @@
 #include "Display.h"
 
-#include <SPI.h>
-
 #include "Config.h"
 
-static MD_Parola matrix(MATRIX_HARDWARE, PIN_MATRIX_CS, MATRIX_MODULES);
+// Bit-banged ("software") SPI rather than the hardware SPI port. The library
+// drives hardware SPI at a fixed 8 MHz, which is too fast for a 5 V MAX7219
+// chain fed 3.3 V signals over jumper wires: the first module works, the rest
+// show garbage. Software SPI is slower with clean edges, and still updates
+// the whole display in a couple of milliseconds.
+static MD_Parola matrix(MATRIX_HARDWARE, PIN_MATRIX_DIN, PIN_MATRIX_CLK, PIN_MATRIX_CS, MATRIX_MODULES);
 
 static void formatTime(char* out, size_t n, uint32_t ms, bool tenths) {
   if (tenths) snprintf(out, n, "%u.%u", (unsigned)(ms / 1000), (unsigned)(ms % 1000 / 100));
@@ -12,7 +15,6 @@ static void formatTime(char* out, size_t n, uint32_t ms, bool tenths) {
 }
 
 void Display::begin(uint8_t brightness) {
-  SPI.begin(PIN_MATRIX_CLK, -1, PIN_MATRIX_DIN, PIN_MATRIX_CS);
   matrix.begin();
   matrix.setIntensity(brightness);
   matrix.setTextAlignment(PA_CENTER);
