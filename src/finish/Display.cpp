@@ -16,6 +16,7 @@ static void formatTime(char* out, size_t n, uint32_t ms, bool tenths) {
 
 void Display::begin(uint8_t brightness) {
   matrix.begin();
+  brightness_ = brightness;
   matrix.setIntensity(brightness);
   matrix.setTextAlignment(PA_CENTER);
   matrix.displayClear();
@@ -23,7 +24,23 @@ void Display::begin(uint8_t brightness) {
   showText("HELLO");
 }
 
-void Display::setBrightness(uint8_t b) { matrix.setIntensity(b > 15 ? 15 : b); }
+void Display::setBrightness(uint8_t b) {
+  brightness_ = b > 15 ? 15 : b;
+  matrix.setIntensity(brightness_);
+}
+
+// Re-send every MAX7219 setting and redraw. A glitch on the data wires can
+// flip a module into test mode (all LEDs on), change how many rows it shows,
+// or shift the picture along the chain; this puts it right within a second.
+void Display::refreshConfig() {
+  MD_MAX72XX* mx = matrix.getGraphicObject();
+  mx->control(MD_MAX72XX::TEST, MD_MAX72XX::OFF);
+  mx->control(MD_MAX72XX::DECODE, MD_MAX72XX::OFF);
+  mx->control(MD_MAX72XX::SCANLIMIT, MAX_SCANLIMIT);
+  mx->control(MD_MAX72XX::SHUTDOWN, MD_MAX72XX::OFF);
+  mx->control(MD_MAX72XX::INTENSITY, brightness_);
+  if (!scrolling_) shown_[0] = 0;  // forces a full redraw of static text
+}
 
 void Display::showText(const char* text) {
   if (strcmp(text, shown_) == 0) return;
@@ -51,6 +68,10 @@ void Display::show(const DisplayInfo& info) {
 
 void Display::update(uint64_t nowUs) {
   uint32_t ms = millis();
+  if (ms - lastRefreshMs_ >= 1000) {
+    lastRefreshMs_ = ms;
+    refreshConfig();
+  }
   switch (info_.mode) {
     case DisplayInfo::Message: {
       // Upper case reads better on an 8-pixel-high display.
@@ -68,15 +89,16 @@ void Display::update(uint64_t nowUs) {
       }
       break;
     case DisplayInfo::Result:
+      // A PB alternates the time (1.5 s) with "PB!" (0.7 s).
       if (lastMs_ == 0 || (info_.pb && ms - lastMs_ >= (pbPhase_ ? 1500u : 700u))) {
         lastMs_ = ms ? ms : 1;
-        if (info_.pb) pbPhase_ = !pbPhase_;
-        if (info_.pb && !pbPhase_) {
-          showText("PB!");
-        } else {
-          formatTime(buf_, sizeof(buf_), info_.timeMs, false);
-          showText(buf_);
-        }
+        pbPhase_ = info_.pb ? !pbPhase_ : true;
+      }
+      if (!pbPhase_) {
+        showText("PB!");
+      } else {
+        formatTime(buf_, sizeof(buf_), info_.timeMs, false);
+        showText(buf_);
       }
       break;
   }
