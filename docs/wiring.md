@@ -10,9 +10,10 @@ and never put 12 V on any board terminal.
 
 ## Before connecting the sensor's black wire
 
-1. **Test the sensor on its own.** Tape up the black wire, put brown on **5V** and blue on
-   **G**, power the board, and wave a hand through the beam: the light on the back of the
-   sensor should change. If it works at your lane distance, you don't need the 12 V boost cable.
+1. **Test the sensor on its own.** The E3F-R2N1s need 12 V (tested 15 Dec 2026: dark on 5 V).
+   Tape up the black wire, put brown on the barrel adapter **+** and blue on **−**, and plug the
+   boost cable into the power bank. The light on the back is on when the sensor can't see its
+   reflector and off when it can: hold the reflector in front, then pass a hand through the beam.
 2. **Check the black wire is safe.** With the sensor powered and the black wire still loose,
    measure from black to blue with a multimeter on DC volts, beam clear and beam blocked.
    It should read about 0 V both times (open-collector NPN). If it reads the supply voltage,
@@ -24,8 +25,9 @@ and never put 12 V on any board terminal.
 
 | From | To (ESP32-S3 screw-terminal adapter / barrel adapter) |
 |---|---|
-| Sensor **brown** (+) | **5V**. Only if 5 V isn't reliable: barrel adapter **+** (12 V from the USB boost cable) |
-| Sensor **blue** (−) | **G**. With the boost cable: barrel adapter **−**, plus a wire from barrel **−** to a **G** terminal (shared ground) |
+| Sensor **brown** (+) | Barrel adapter **+** (12 V from the USB boost cable). Never a board terminal |
+| Sensor **blue** (−) | Barrel adapter **−** |
+| Ground link wire | Barrel adapter **−** to a **G** terminal (shared ground, needed to read the signal) |
 | Sensor **black** (signal) | **GPIO 4** |
 | Buzzer **VCC** | **3V3** |
 | Buzzer **GND** | **G** |
