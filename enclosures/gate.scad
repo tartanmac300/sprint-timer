@@ -40,21 +40,22 @@ module panel_posts() {
     d = panel[2] + clear;                 // slot depth front to back
     top = panel_z + panel[1] + 4;
     // sensor-end post: clears the sensor's inner nut, back lip only above it
-    translate([panel_x - 4.2, 0, 0]) difference() {
-        cube([4, 11, top]);
-        translate([2, -eps, panel_z]) cube([2.2 + eps, 11 + 2*eps, top]);
+    translate([panel_x - 4.2, -ov, -ov]) difference() {
+        cube([4, 11 + ov, top + ov]);
+        translate([2, -eps, panel_z + ov]) cube([2.2 + eps, 11 + ov + 2*eps, top]);
     }
-    translate([panel_x - 4.2, d, 27]) cube([6.2, 2.4, top - 27]);
+    // back lip, joined to the end wall, kept above the sensor's inner nut
+    translate([-ov, d, 30]) corbel([panel_x + 2 + ov, 2.4, top - 30], "x-");
     // pin-end post: U-channel with an opening for the 5 pins, open to the top
     px = panel_x + panel[0] + 0.2;
-    translate([px, 0, 0]) difference() {
-        cube([4, d + 2.4, top]);
-        translate([-eps, -eps, panel_z]) cube([2 + eps, d, top]);
-        translate([-eps, -eps, pin_gap[0]]) cube([4 + 2*eps, d + 2.4 + 2*eps, top]);
+    translate([px, -ov, -ov]) difference() {
+        cube([4, d + 2.4 + ov, top + ov]);
+        translate([-eps, -eps, panel_z + ov]) cube([2 + eps, d + ov, top]);
+        translate([-eps, -eps, pin_gap[0] + ov]) cube([4 + 2*eps, d + 2.4 + ov + 2*eps, top]);
     }
-    translate([px - 4, d, 0]) difference() {
-        cube([4, 2.4, top]);
-        translate([-eps, -eps, pin_gap[0]]) cube([4 + 2*eps, 2.4 + 2*eps, top]);
+    translate([px - 4, d, -ov]) difference() {
+        cube([5, 2.4, top + ov]);
+        translate([-eps, -eps, pin_gap[0] + ov]) cube([5 + 2*eps, 2.4 + 2*eps, top]);
     }
 }
 
@@ -67,35 +68,38 @@ module window_fins() {
         translate([x - 0.4, -wall, win[1] - eps]) cube([0.8, wall, win[3] - 0.2 + eps]);
 }
 module visor() {
-    v = 8;
-    translate([win[0] - 2, -wall, win[1] + win[3] + 2]) rotate([0, 90, 0])
-        linear_extrude(win[2] + 4) polygon([[0, 0], [0, -v], [v, 0]]);
+    // flat top, 45-degree underside starting at the window's top edge, so it prints without support
+    v = 8; top = win[1] + win[3] + v;
+    translate([win[0] - 2, -wall + ov, 0]) hull() {
+        translate([0, -ov - eps, top - v]) cube([win[2] + 4, ov + eps, v]);
+        translate([0, -ov - v, top - eps]) cube([win[2] + 4, v, eps]);
+    }
 }
 
 module bank_stops() {
-    translate([2.5, bank_o[1] + 6, 0]) cube([bank_o[0] - 2.5 - clear, bank[1] - 12, 6]);       // sensor end
-    translate([bank_o[0] + bank[0] + clear, bank_o[1], 0]) cube([2, bank[1], 2.5]);            // low lip at the port end
-    translate([64, bank_o[1] - 2 - clear, 0]) cube([36, 2, 8]);                                 // front rail
+    translate([-ov, bank_o[1] + 6, -ov]) cube([bank_o[0] - clear + ov, bank[1] - 12, 6 + ov]);    // sensor end
+    translate([bank_o[0] + bank[0] + clear, bank_o[1], -ov]) cube([2, bank[1], 2.5 + ov]);    // low lip at the port end
+    translate([64, bank_o[1] - 2 - clear, -ov]) cube([36, 2, 8 + ov]);                        // front rail
 }
 
 module tray_ledge() {
-    translate([tray_o[0], in_w - 4, tray_o[2] - 3]) corbel([tray[0], 4, 3], "y+");
+    translate([tray_o[0], in_w - 4, tray_o[2] - 3]) corbel([tray[0], 4 + ov, 3], "y+");
 }
 
 module switch_pocket() {
     s = switch_box;
     difference() {
-        translate([s[0], s[1], 0]) cube([s[2] - s[0], s[3] - s[1], pocket_h]);
-        translate([s[0] + 2, s[1] + 2, -eps]) cube([s[2] - s[0] - 2 + eps, s[3] - s[1] - 4, pocket_h + 2*eps]);
+        translate([s[0], s[1], -ov]) cube([s[2] - s[0] + ov, s[3] - s[1], pocket_h + ov]);
+        translate([s[0] + 2, s[1] + 2, 0]) cube([s[2] - s[0] - 2, s[3] - s[1] - 4, pocket_h + eps]);
         // notches for the cable at each end
         for (y = [s[1] - eps, s[3] - 2 - eps]) translate([s[0] + 6, y, 1.5]) cube([12, 2 + 2*eps, pocket_h]);
     }
 }
 
 module buzzer_mount() {
-    translate([buzzer_hole_x, in_w, buzzer_z]) rotate([90, 0, 0]) difference() {
-        cylinder(d = 7, h = buzzer_standoff);
-        translate([0, 0, 1]) cylinder(d = m3_tap, h = buzzer_standoff);
+    translate([buzzer_hole_x, in_w + ov, buzzer_z]) rotate([90, 0, 0]) difference() {
+        cylinder(d = 7, h = buzzer_standoff + ov);
+        translate([0, 0, 1 + ov]) cylinder(d = m3_tap, h = buzzer_standoff);
     }
 }
 module buzzer_grille() {
@@ -106,7 +110,11 @@ module buzzer_grille() {
 
 boss_pos = [[0, in_w - screw_boss, "y+"], [in_l - screw_boss, 0, "y-"]];   // two diagonal corners
 module screw_bosses() {
-    for (b = boss_pos) translate([b[0], b[1], in_h - 20]) corbel([screw_boss, screw_boss, 20], b[2]);
+    for (b = boss_pos) translate([b[0], b[1], in_h - 20]) {
+        corbel([screw_boss, screw_boss, 20], b[2]);
+        // overlap into both walls
+        translate([b[0] == 0 ? -ov : 0, b[1] == 0 ? -ov : 0, 0]) cube([screw_boss + ov, screw_boss + ov, 20]);
+    }
 }
 module screw_boss_cuts() {
     for (b = boss_pos) translate([b[0] + screw_boss/2, b[1] + screw_boss/2, 0]) {
@@ -130,7 +138,7 @@ module base() {
                 rbox([out_l, out_w, out_h], corner_r);
                 translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + eps]);
             }
-            translate([wall, 0, floor_t]) visor();
+            inside() visor();
             inside() {
                 panel_posts(); bank_stops(); tray_ledge(); switch_pocket();
                 buzzer_mount(); screw_bosses();
@@ -170,10 +178,10 @@ module lid() {
                 // posts that press the tray's corners
                 h = in_h - (tray_o[2] + tray[2]) - 0.3;
                 for (p = [[16, 18, 4, 4], [110, 18, 4, 4], [16, 95, 4, 3], [62, 95, 4, 3]])
-                    translate([p[0], p[1], -h]) cube([p[2], p[3], h]);
+                    translate([p[0], p[1], -h]) cube([p[2], p[3], h + ov]);
                 // rib that rests on the LED panel's top edge
                 rh = in_h - (panel_z + panel[1]) - 0.3;
-                translate([20, 4, -rh]) cube([90, 2.4, rh]);
+                translate([20, 4, -rh]) cube([90, 2.4, rh + ov]);
             }
         }
         // thumb-screw holes
@@ -239,7 +247,7 @@ module pole_mount() {
     difference() {
         union() {
             translate([-f[0]/2, -f[1]/2, 0]) rbox([f[0], f[1], mount_t], 4);
-            translate([0, 0, mount_t]) socket_tube();
+            translate([0, 0, mount_t - ov]) socket_tube();
         }
         for (dx = [-1, 1], dy = [-1, 1]) translate([dx*mount_pitch[0]/2, dy*mount_pitch[1]/2, -eps]) {
             cylinder(d = m3_hole, h = mount_t + 2*eps);
@@ -258,16 +266,14 @@ module reflector_holder() {
     py = socket_od/2 - 1;                                   // plate front face sits just outside the tube
     union() {
         socket_tube();
-        translate([0, 0, socket_depth]) difference() {
-            cylinder(d = socket_od, h = mount_t);
-        }
-        translate([0, 0, socket_depth]) difference() {
+        translate([0, 0, socket_depth - ov]) cylinder(d = socket_od, h = mount_t + ov);
+        translate([0, 0, socket_depth - ov]) difference() {
             translate([-pw/2, py - pt, 0]) cube([pw, pt, mount_t + tab_c + 12]);
             for (x = [-refl_slots/2, refl_slots/2]) hull() for (z = [tab_c - 6, tab_c + 6])
                 translate([x, py + eps, mount_t + z]) rotate([90, 0, 0]) cylinder(d = 4.4, h = pt + 2*eps);
         }
         // gussets behind the plate
-        for (x = [-pw/2, pw/2 - 3]) translate([x, 0, socket_depth])
+        for (x = [-pw/2, pw/2 - 3]) translate([x, 0, socket_depth - ov])
             hull() { translate([0, py - pt, 0]) cube([3, pt, 30]); translate([0, -socket_od/2 + 2, 0]) cube([3, 1, 1]); }
     }
 }

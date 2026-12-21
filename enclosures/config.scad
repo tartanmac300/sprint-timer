@@ -6,6 +6,7 @@
 
 $fn = 64;
 eps = 0.01;
+ov  = 0.5;              // how far features sink into walls and floor, so they print as one piece
 
 // ---------- Printing (Bambu A1, 0.4mm nozzle, PETG) ----------
 clear = 0.4;            // general clearance added to pockets
@@ -66,7 +67,7 @@ buzzer_c  = 121;                // buzzer centre along x
 buzzer_standoff = 9.5;          // wall to PCB
 
 // ---------- On/off switch (303 inline, estimate 60 x 20 x 15) ----------
-switch_box = [139.5, 34, 164, 99];   // pocket footprint x0, y0, x1, y1
+switch_box = [139.5, 33.5, 164, 99];   // pocket footprint x0, y0, x1, y1
 pocket_h   = 5;
 
 // ---------- Pole mount (34mm pole) ----------
