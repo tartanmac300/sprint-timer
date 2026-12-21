@@ -43,7 +43,7 @@ module panel_posts() {
     // bottom of its end wall, leaving the end open for the pins and cables.
     d = panel[2] + clear;                 // slot depth, front to back
     top = panel_z + panel[1] + 4;
-    s = 2.2;                              // how far each panel end sits in its slot
+    s = 0.3;                              // end play: the panel ends butt against the slot ends
     // sensor end (its back corner is trimmed round the sensor body behind it)
     difference() {
         translate([panel_x - s - 2, -ov, -ov]) difference() {
@@ -289,7 +289,7 @@ module test_panel_slot() {
     // one end of the LED panel slot plus a strip of window: drop the panel end in to check the fit
     intersection() {
         base();
-        translate([wall + panel_x + panel[0] - 20, -10, 0]) cube([30, wall + 21, floor_t + panel_z + panel[1] + 6]);
+        translate([wall + panel_x + panel[0] - 20, -10, 0]) cube([30, wall + 30, floor_t + panel_z + panel[1] + 6]);
     }
 }
 
