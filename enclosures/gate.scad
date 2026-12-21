@@ -52,6 +52,9 @@ module panel_posts() {
     translate([px - 8, -ov, -ov]) cube([8 + eps, d + ov, panel_z + ov]);                  // ledge under the panel end
     translate([px, -ov, -ov]) cube([3, d + 2.4 + ov, panel_z + 3 + ov]);                 // end stop
     translate([px - 8, d, -ov]) cube([11, 2.4, panel_z + 6 + ov]);                       // back lip
+    // full-height back post a little in from the pin end (clear of the cables), so the panel
+    // stands up on its own with the lid off
+    translate([px - 14, d + 0.2, -ov]) cube([8, 2.2, panel_z + panel[1] + 4 + ov]);
 }
 
 module window_cut() {
