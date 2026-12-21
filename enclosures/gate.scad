@@ -33,8 +33,8 @@ module corbel(s, dir) {   // s = [x, y, z] block size; dir = which side touches 
 }
 
 // ---------------------------------------------------------------- base
-// full panel height (32mm) so no LEDs are hidden; 2mm overlap at each end keeps the panel in
-win = [panel_x + window_margin, panel_z, panel[0] - 2*window_margin, panel[1]];   // x, z, length, height
+// 31mm tall: a 0.5mm lip top and bottom and 2mm at each end keep the 32mm panel from falling out the front
+win = [panel_x + window_margin, panel_z + 0.5, panel[0] - 2*window_margin, panel[1] - 1];   // x, z, length, height
 
 module panel_posts() {
     d = panel[2] + clear;                 // slot depth front to back
