@@ -56,12 +56,13 @@ struct FakeHost : BrainHost {
   std::vector<std::string> msgs;
   std::vector<Beep> beeps;
   std::vector<bool> armed;
-  DisplayInfo disp;
+  DisplayInfo disp, start;
   int sims = 0, syncs = 0;
   void broadcast(const std::string& m) override { msgs.push_back(m); }
   void beep(Beep b) override { beeps.push_back(b); }
   void armedChanged(bool a) override { armed.push_back(a); }
   void display(const DisplayInfo& d) override { disp = d; }
+  void startDisplay(const DisplayInfo& d) override { start = d; }
   void simulateStart() override { sims++; }
   void requestSync() override { syncs++; }
 };
@@ -147,7 +148,9 @@ static void testTriggerFilter() {
   // Injected (button) break obeys lockout.
   TriggerFilter g;
   g.inject(1 * SEC);
-  CHECK(g.poll(1 * SEC, &at));
+  bool sim = false;
+  CHECK(g.poll(1 * SEC, &at, &sim));
+  CHECK(sim);
   g.inject(1 * SEC + 100 * MS);
   CHECK(!g.poll(1 * SEC + 100 * MS, &at));
 }
@@ -161,7 +164,8 @@ static uint32_t addPlayer(Brain& b, const char* name, uint64_t now) {
 }
 
 static void run(Brain& b, uint64_t& now, uint32_t ms) {
-  b.onStartBreak(now, now + 2 * MS);  // start message arrives 2 ms later
+  // The start message arrives 2 ms later. With no session, only a test break counts.
+  b.onStartBreak(now, now + 2 * MS, !b.session().next);
   now += ms * MS;
   b.onFinishBreak(now, now);
   now += 4 * SEC;
@@ -175,14 +179,14 @@ static void testBrainBasics() {
   Brain b(st, h);
   uint64_t now = 1 * SEC;
   b.begin(now);
-  CHECK(b.armed());
+  CHECK(!b.armed());  // no session yet
 
   // Test run with no session: timed but not saved.
   run(b, now, 5123);
   CHECK(b.runs().empty());
   JsonDocument s = lastState(h);
   CHECK_EQ(s["last"]["timeMs"].as<int>(), 5123);
-  CHECK(b.armed());
+  CHECK(b.phase() == Brain::Ready);
 
   uint32_t amy = addPlayer(b, "Amy", now);
   uint32_t ben = addPlayer(b, "Ben", now);
@@ -280,13 +284,12 @@ static void testBrainTiming() {
   CHECK(b.phase() == Brain::Ready);
 
   // Start, then a finish break sooner than minRunMs is ignored.
-  b.onStartBreak(now, now);
+  b.onStartBreak(now, now, true);
   CHECK(b.phase() == Brain::Running);
-  CHECK(!h.armed.back());
   b.onFinishBreak(now + 800 * MS, now + 800 * MS);
   CHECK(b.phase() == Brain::Running);
   // A second start break during the run is ignored.
-  b.onStartBreak(now + 900 * MS, now + 900 * MS);
+  b.onStartBreak(now + 900 * MS, now + 900 * MS, true);
   // Real finish, rounded to the nearest ms.
   b.onFinishBreak(now + 6543499, now + 6543499);
   CHECK(b.phase() == Brain::Result);
@@ -295,23 +298,141 @@ static void testBrainTiming() {
   b.onFinishBreak(now + 7 * SEC, now + 7 * SEC);
   CHECK_EQ(lastState(h)["last"]["timeMs"].as<int>(), 6543);
   b.tick(now + 8 * SEC);
-  CHECK(b.phase() == Brain::Result);  // 3 s cooldown not over yet
-  b.tick(now + 10 * SEC);
+  CHECK(b.phase() == Brain::Result);  // 2 s cooldown not over yet
+  b.tick(now + 9 * SEC);
   CHECK(b.phase() == Brain::Ready);
-  CHECK(h.armed.back());
 
   // No finish within maxRunMs: run cancelled.
   now = 100 * SEC;
-  b.onStartBreak(now, now);
+  b.onStartBreak(now, now, true);
   b.tick(now + 31 * SEC);
   CHECK(b.phase() == Brain::Ready);
   CHECK(h.beeps.back() == Beep::Error);
 
   // Start time estimate later than now is clamped.
   now = 200 * SEC;
-  b.onStartBreak(now + 5 * MS, now);
+  b.onStartBreak(now + 5 * MS, now, true);
   b.onFinishBreak(now + 4 * SEC, now + 4 * SEC);
   CHECK_EQ(lastState(h)["last"]["timeMs"].as<int>(), 4000);
+}
+
+static void testPanels() {
+  printf("Brain: start and finish panels\n");
+  MemStorage st;
+  FakeHost h;
+  Brain b(st, h);
+  uint64_t now = 100 * SEC;
+  b.begin(now);
+  GateStatus sg, fg;
+  sg.linked = true;
+
+  // Setting up: each panel shows its own beam. Real breaks don't start the clock.
+  CHECK(h.start.text == "BEAM OK" && h.disp.text == "BEAM OK");
+  sg.broken = true;
+  b.setGates(sg, fg, now);
+  CHECK(h.start.text == "NO BEAM" && h.disp.text == "BEAM OK");
+  b.onStartBreak(now, now);
+  CHECK(b.phase() == Brain::Ready);
+  sg.broken = false;
+  b.setGates(sg, fg, now);
+  CHECK(h.start.text == "BEAM OK");
+
+  uint32_t amy = addPlayer(b, "Amy", now), ben = addPlayer(b, "Ben", now);
+  char cmd[128];
+  snprintf(cmd, sizeof cmd, "{\"cmd\":\"newSession\",\"runsPer\":1,\"players\":[%u,%u]}", amy, ben);
+  b.handleCommand(cmd, now);
+  CHECK(h.start.text == "Amy" && h.disp.text == "Amy");
+  CHECK(b.armed() && h.armed.back());
+
+  // A quick break doesn't hide the name; a blocked beam does, until it clears.
+  sg.broken = true;
+  b.setGates(sg, fg, now);
+  CHECK(h.start.text == "Amy");
+  sg.blocked = true;
+  b.setGates(sg, fg, now);
+  CHECK(h.start.text == "CHECK BEAM" && h.disp.text == "Amy");
+  CHECK(!b.armed() && !h.armed.back());
+  sg.broken = sg.blocked = false;
+  b.setGates(sg, fg, now);
+  CHECK(h.start.text == "Amy" && b.armed());
+  fg.broken = fg.blocked = true;
+  b.setGates(sg, fg, now);
+  CHECK(h.start.text == "CHECK FINISH");
+  fg = GateStatus();
+  b.setGates(sg, fg, now);
+
+  // Gate knocked while ready: the false run is dropped once the beam counts as blocked.
+  now += 10 * SEC;
+  b.onStartBreak(now, now);
+  CHECK(h.start.text == "WAIT");
+  sg.broken = true;
+  sg.brokenSinceUs = now + 300;  // clock sync error
+  b.setGates(sg, fg, now + 1 * SEC);
+  CHECK(b.phase() == Brain::Running);
+  sg.blocked = true;
+  b.setGates(sg, fg, now + 2 * SEC);
+  CHECK(b.phase() == Brain::Ready);
+  CHECK(h.start.text == "CHECK BEAM");
+  CHECK_EQ(b.session().next, amy);
+  sg = GateStatus();
+  sg.linked = true;
+  b.setGates(sg, fg, now + 3 * SEC);
+
+  // The next runner standing in the start beam during a real run doesn't cancel it.
+  now += 10 * SEC;
+  b.onStartBreak(now, now);
+  sg.broken = sg.blocked = true;
+  sg.brokenSinceUs = now + 1 * SEC;
+  b.setGates(sg, fg, now + 3 * SEC);
+  CHECK(b.phase() == Brain::Running);
+  sg.broken = sg.blocked = false;
+  sg.brokenSinceUs = 0;
+  b.setGates(sg, fg, now + 4 * SEC);
+
+  // The time to beat shows for 2 s (no "PB!" on the start panel), then the next name.
+  uint64_t end = now + 5 * SEC;
+  b.onFinishBreak(end, end);
+  CHECK(h.start.mode == DisplayInfo::Result && !h.start.pb && h.disp.pb);
+  CHECK_EQ(h.start.timeMs, 5000);
+  b.tick(end + 1900 * MS);
+  CHECK(h.start.mode == DisplayInfo::Result);
+  b.tick(end + 2100 * MS);
+  CHECK(h.start.mode == DisplayInfo::Message && h.start.text == "Ben");
+  CHECK(b.armed());
+
+  // Everyone done: walking through the beam does nothing.
+  now = end + 10 * SEC;
+  run(b, now, 5500);
+  CHECK(h.start.text == "DONE" && !b.armed());
+  b.onStartBreak(now, now);
+  CHECK(b.phase() == Brain::Ready);
+
+  // Next time it's switched on, the finished session doesn't hide the beam check.
+  FakeHost h2;
+  Brain b2(st, h2);
+  b2.begin(now);
+  CHECK(h2.start.text == "BEAM OK");
+
+  // A test run with the beam already blocked (bench, no reflector) isn't cancelled.
+  sg.broken = sg.blocked = true;
+  sg.brokenSinceUs = now - 60 * SEC;
+  b2.onStartBreak(now, now, true);
+  b2.setGates(sg, fg, now + 1 * SEC);
+  CHECK(b2.phase() == Brain::Running);
+}
+
+static void testCooldownMigration() {
+  printf("Brain: old 3 s result setting\n");
+  MemStorage st;
+  st.files["/settings.json"] = "{\"cooldownMs\":3000}";
+  FakeHost h;
+  Brain b(st, h);
+  b.begin(SEC);
+  CHECK_EQ(b.settings().cooldownMs, 2000u);
+  b.handleCommand("{\"cmd\":\"saveSettings\",\"settings\":{\"cooldownMs\":3000}}", SEC);
+  Brain b2(st, h);
+  b2.begin(SEC);
+  CHECK_EQ(b2.settings().cooldownMs, 3000u);  // chosen since: kept
 }
 
 static void testBrainSettingsAndSync() {
@@ -382,6 +503,8 @@ int main() {
   testTriggerFilter();
   testBrainBasics();
   testBrainTiming();
+  testPanels();
+  testCooldownMigration();
   testBrainSettingsAndSync();
   printf("\n%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;

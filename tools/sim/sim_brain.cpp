@@ -64,6 +64,9 @@ struct SimHost : BrainHost {
   void display(const DisplayInfo& d) override {
     std::cerr << "[display] mode " << (int)d.mode << " " << d.text << " " << d.timeMs << (d.pb ? " PB" : "") << "\n";
   }
+  void startDisplay(const DisplayInfo& d) override {
+    std::cerr << "[start display] mode " << (int)d.mode << " " << d.text << " " << d.timeMs << "\n";
+  }
   void simulateStart() override { pendingStart = true; }
   void simulateFinish() override { pendingFinish = true; }
   void requestSync() override { std::cerr << "[sync] not available in the simulator\n"; }
@@ -79,7 +82,7 @@ int main(int argc, char** argv) {
   GateStatus start, finish;
   start.linked = true;
   start.syncErrUs = 400;
-  brain.setGates(start, finish);
+  brain.setGates(start, finish, nowUs());
 
   std::string line;
   std::string buf;
@@ -108,7 +111,7 @@ int main(int argc, char** argv) {
       }
     }
     uint64_t now = nowUs();
-    if (pendingStart) { pendingStart = false; brain.onStartBreak(now - 2000, now); }
+    if (pendingStart) { pendingStart = false; brain.onStartBreak(now - 2000, now, true); }
     if (pendingFinish) { pendingFinish = false; brain.onFinishBreak(now, now); }
     brain.tick(now);
   }

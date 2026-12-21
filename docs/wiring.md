@@ -19,7 +19,7 @@ No resistor is needed on the sensor signal: the firmware turns on the ESP32's in
 If the boost cable is used, the sensor's signal wire only ever pulls the pin to ground, so the
 12 V never reaches the ESP32.
 
-## Finish gate only: LED display (MAX7219 4-in-1, 32x8)
+## LED display (MAX7219 4-in-1, 32x8), same on both gates
 
 | Display pin | ESP32-S3 |
 |---|---|
@@ -49,12 +49,12 @@ If only the first panel shows text and the others show random dots:
 |---|---|---|
 | Blue, blinking | Looking for the finish gate | Start gate not connected |
 | Green | Ready: next runner can go | Ready |
-| Dim white | Run in progress / result showing | Run in progress / result showing |
+| Dim white | No session, run in progress or result showing | No session, run in progress or result showing |
 | Red | Beam broken (or sensor not lined up) | Beam broken (or sensor not lined up) |
 | Purple | | Syncing to Google Sheets |
 
 ## Enclosure notes
 
 Both boxes can be identical: sensor through the front wall, buzzer grille, USB-C slot,
-power bank inside. Only the finish box needs the display window. A small window or light
+power bank inside. Both boxes have a display window. A small window or light
 pipe over the RGB LED is handy but optional.

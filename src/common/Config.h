@@ -8,7 +8,7 @@
 #define PIN_BOOT_BUTTON 0  // the board's BOOT button: press = simulated beam break
 #define PIN_RGB_LED 48     // onboard RGB LED (some boards use 38: change here)
 
-// Finish unit only: MAX7219 4-in-1 LED matrix (driven by software SPI).
+// MAX7219 4-in-1 LED matrix, wired the same on both gates (driven by software SPI).
 #define PIN_MATRIX_DIN 11  // MOSI
 #define PIN_MATRIX_CLK 12  // SCK
 #define PIN_MATRIX_CS 10
