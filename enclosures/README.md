@@ -20,7 +20,7 @@ its real size and checks none of them hits the box, tray or lid.
 
 Test pieces, print these first:
 - `test_pole_fit`: a short pole socket. It should slide onto the pole and lock with the thumb screw.
-- `test_panel_slot`: one end of the LED panel slot. The panel end should drop in snugly.
+- `test_panel_slot`: the pin end of the LED panel slot. The panel end should slide down into it snugly.
 
 Settings (Bambu A1, 0.4 mm nozzle): **PETG**, light colour, 0.20 mm layers, 3 walls, 15–20 % gyroid.
 Pole mount and reflector holder: 4 walls, 40 % gyroid.
@@ -44,7 +44,7 @@ Pole mount and reflector holder: 4 walls, 40 % gyroid.
 - **12 V booster's USB plug** lies along the front channel, plugged into the splitter socket at the USB end.
 - **Board tray** stands on the power bank on four feet; it rests on the ledge on the back wall at the
   back. Posts under the lid hold it down.
-- **LED panel** drops into the slotted posts with its face against the window, pins at the USB end.
+- **LED panel** slides down into the two slots either side of the window, face against the wall, pins at the USB end; the pin-end slot is open at the end for the pins.
   The 5 plugs and wires bend up and back to the board. A rib under the lid holds the panel down.
 - **On/off switch** lies flat in the open pocket in the USB-end corner, rocker up. Lift the lid to switch.
 - **Charging**: a short USB-C to USB-C cable stays in the bank; tuck its end under the lid.

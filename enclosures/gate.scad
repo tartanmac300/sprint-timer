@@ -37,25 +37,30 @@ module corbel(s, dir) {   // s = [x, y, z] block size; dir = which side touches 
 win = [panel_x + window_margin, panel_z + 0.5, panel[0] - 2*window_margin, panel[1] - 1];   // x, z, length, height
 
 module panel_posts() {
-    d = panel[2] + clear;                 // slot depth front to back
+    // Two slots, one each side of the window. The panel slides down into them from above,
+    // face against the wall, and stands on the slot bottoms. The sensor-end slot is a closed
+    // U-channel; the pin-end slot has only its back lip full height and a 3mm stop at the
+    // bottom of its end wall, leaving the end open for the pins and cables.
+    d = panel[2] + clear;                 // slot depth, front to back
     top = panel_z + panel[1] + 4;
-    // sensor-end post: clears the sensor's inner nut, back lip only above it
-    translate([panel_x - 4.2, -ov, -ov]) difference() {
-        cube([4, 11 + ov, top + ov]);
-        translate([2, -eps, panel_z + ov]) cube([2.2 + eps, 11 + ov + 2*eps, top]);
+    s = 2.2;                              // how far each panel end sits in its slot
+    // sensor end (its back corner is trimmed round the sensor body behind it)
+    difference() {
+        translate([panel_x - s - 2, -ov, -ov]) difference() {
+            cube([s + 2 + 6, d + 2.4 + ov, top + ov]);
+            translate([2, -eps, panel_z + ov]) cube([s + 6 + eps, d + ov, top]);
+        }
+        translate([0, sensor_y, sensor_z]) rotate([0, 90, 0]) cylinder(d = 18 + 1, h = 40);
     }
-    // back lip, joined to the end wall, kept above the sensor's inner nut
-    translate([-ov, d, 30]) corbel([panel_x + 2 + ov, 2.4, top - 30], "x-");
-    // pin-end: a ledge the panel end sits on, a low end stop and a low back lip,
-    // all kept below the panel's pins and plugs (only 3mm above the panel's bottom edge)
-    px = panel_x + panel[0] + 0.2;
-    translate([px - 8, -ov, -ov]) cube([8 + eps, d + ov, panel_z + ov]);                  // ledge under the panel end
-    translate([px, -ov, -ov]) cube([3, d + 2.4 + ov, panel_z + 3 + ov]);                 // end stop
-    translate([px - 8, d, -ov]) cube([11, 2.4, panel_z + 6 + ov]);                       // back lip
-    // full-height back post a little in from the pin end (clear of the cables), so the panel
-    // stands up on its own with the lid off
-    translate([px - 14, d + 0.2, -ov]) cube([8, 2.2, panel_z + panel[1] + 4 + ov]);
+    // pin end
+    px = panel_x + panel[0];
+    translate([px - 6, -ov, -ov]) cube([6 + s + 2, d + ov, panel_z + ov]);                // slot bottom
+    translate([px + s, -ov, -ov]) cube([2, d + 2.4 + ov, panel_z + 3 + ov]);              // low end stop
+    translate([px - 10, d, -ov]) cube([10 + s + 2, 2.4, top + ov]);                        // full-height back lip
 }
+
+// 31mm tall: a 0.5mm lip top and bottom and 2mm at each end keep the 32mm panel from falling out the front
+win = [panel_x + window_margin, panel_z + 0.5, panel[0] - 2*window_margin, panel[1] - 1];   // x, z, length, height
 
 module window_cut() {
     translate([win[0], -wall - eps, win[1]]) cube([win[2], wall + 2*eps, win[3]]);
