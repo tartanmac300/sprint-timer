@@ -33,8 +33,8 @@ module corbel(s, dir) {   // s = [x, y, z] block size; dir = which side touches 
 }
 
 // ---------------------------------------------------------------- base
-win = [panel_x + window_margin, panel_z + window_margin,
-       panel[0] - 2*window_margin, panel[1] - 2*window_margin];   // x, z, length, height
+// full panel height (32mm) so no LEDs are hidden; 2mm overlap at each end keeps the panel in
+win = [panel_x + window_margin, panel_z, panel[0] - 2*window_margin, panel[1]];   // x, z, length, height
 
 module panel_posts() {
     d = panel[2] + clear;                 // slot depth front to back
@@ -46,17 +46,12 @@ module panel_posts() {
     }
     // back lip, joined to the end wall, kept above the sensor's inner nut
     translate([-ov, d, 30]) corbel([panel_x + 2 + ov, 2.4, top - 30], "x-");
-    // pin-end post: U-channel with an opening for the 5 pins, open to the top
+    // pin-end: a ledge the panel end sits on, a low end stop and a low back lip,
+    // all kept below the panel's pins and plugs (only 3mm above the panel's bottom edge)
     px = panel_x + panel[0] + 0.2;
-    translate([px, -ov, -ov]) difference() {
-        cube([4, d + 2.4 + ov, top + ov]);
-        translate([-eps, -eps, panel_z + ov]) cube([2 + eps, d + ov, top]);
-        translate([-eps, -eps, pin_gap[0] + ov]) cube([4 + 2*eps, d + 2.4 + ov + 2*eps, top]);
-    }
-    translate([px - 4, d, -ov]) difference() {
-        cube([5, 2.4, top + ov]);
-        translate([-eps, -eps, pin_gap[0] + ov]) cube([5 + 2*eps, 2.4 + 2*eps, top]);
-    }
+    translate([px - 8, -ov, -ov]) cube([8 + eps, d + ov, panel_z + ov]);                  // ledge under the panel end
+    translate([px, -ov, -ov]) cube([3, d + 2.4 + ov, panel_z + 3 + ov]);                 // end stop
+    translate([px - 8, d, -ov]) cube([11, 2.4, panel_z + 6 + ov]);                       // back lip
 }
 
 module window_cut() {
