@@ -177,6 +177,8 @@ module lid() {
                 // rib that rests on the LED panel's top edge
                 rh = in_h - (panel_z + panel[1]) - 0.3;
                 translate([20, 4, -rh]) cube([90, 2.4, rh + ov]);
+                // rib just behind the panel's top edge, so the top can't tip back into the box
+                translate([20, panel[2] + clear + 0.2, -rh - 6]) cube([90, 2.4, rh + 6 + ov]);
             }
         }
         // thumb-screw holes
