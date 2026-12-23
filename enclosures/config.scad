@@ -53,7 +53,7 @@ sensor_z   = 14;                // axis, above the floor top
 sensor_hole = 18 + 0.6;
 
 // ---------- MAX7219 4-in-1 LED panel: 130 x 32 x 15 ----------
-panel   = [130, 32, 15];
+panel   = [130, 32, 13];
 panel_x = 8.5;                  // sensor-end edge of the panel (slot clears the sensor's inner nut)
 panel_z = 4;                    // bottom edge of the panel
 pin_gap = [13, 27];             // z range of the opening for the 5 pins (pin end = USB end)

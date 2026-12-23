@@ -4,10 +4,10 @@ which = 0; against = "base";
 module bought(i) inside() {
   if (i==0) translate([bank_o[0], bank_o[1], 0]) cube(bank);
   if (i==1) translate([panel_x, 0, panel_z]) cube([panel[0], panel[2], panel[1]]);
-  if (i==2) translate([panel_x+panel[0], 9, 15]) cube([21, 6, 10]);                       // pins + 5 plugs
+  if (i==2) translate([panel_x+panel[0], 7, 15]) cube([21, 6, 10]);                       // pins + 5 plugs
   if (i==3) { translate([-14, sensor_y, sensor_z]) rotate([0,90,0]) cylinder(d=18, h=76);
               for (x=[-6.4, 0]) translate([x, sensor_y, sensor_z]) rotate([0,90,0]) cylinder(d=23.5, h=4, $fn=6); }
-  if (i==4) translate([142, 36, 0]) cube([20, 60, 15]);                                   // switch
+  if (i==4) translate([135, 34, 0]) cube([29, 64, 17]);   // measured 23 Dec: 64x29x17, does not fit the bay yet                                // switch
   if (i==5) translate([82, 18, 0]) cube([50, 12, 20]);                                    // booster plug
   if (i==6) translate([132, 18, 1]) cube([30, 15.5, 10]);                                   // splitter socket for booster
   if (i==7) translate([board_c[0]-44, board_c[1]-37, tray_o[2]+tray[2]+standoff_h]) cube([88, 74, 17]);  // adapter + ESP32

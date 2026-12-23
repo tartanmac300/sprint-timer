@@ -55,8 +55,8 @@ module panel_posts() {
     // pin end
     px = panel_x + panel[0];
     translate([px - 6, -ov, -ov]) cube([6 + s + 2, d + ov, panel_z + ov]);                // slot bottom
-    translate([px + s, -ov, -ov]) cube([2, d + 2.4 + ov, panel_z + 3 + ov]);              // low end stop
-    translate([px - 10, d, -ov]) cube([10 + s + 2, 2.4, top + ov]);                        // full-height back lip
+    translate([px + s, -ov, -ov]) cube([2, d + 2.4 + ov, panel_z + 8 + ov]);              // end stop, 8mm high, below the pins
+    translate([px - 10, d, -ov]) cube([10, 2.4, top + ov]);                          // full-height back lip
 }
 
 // 31mm tall: a 0.5mm lip top and bottom and 2mm at each end keep the 32mm panel from falling out the front
