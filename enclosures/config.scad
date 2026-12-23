@@ -57,7 +57,7 @@ panel   = [130, 32, 13];
 panel_x = 8.5;                  // sensor-end edge of the panel (slot clears the sensor's inner nut)
 panel_z = 4;                    // bottom edge of the panel
 pin_gap = [13, 27];             // z range of the opening for the 5 pins (pin end = USB end)
-window_margin = 2;
+window_margin = 0.5;
 
 // ---------- Buzzer module (MH-FMD, 32.3 x 13.1, one bolt hole) ----------
 buzzer_x  = [112, 144.3];       // PCB along the back wall, pins at the USB-end (high-x) end

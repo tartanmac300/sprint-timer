@@ -33,8 +33,7 @@ module corbel(s, dir) {   // s = [x, y, z] block size; dir = which side touches 
 }
 
 // ---------------------------------------------------------------- base
-// 31mm tall: a 0.5mm lip top and bottom and 2mm at each end keep the 32mm panel from falling out the front
-win = [panel_x + window_margin, panel_z + 0.5, panel[0] - 2*window_margin, panel[1] - 1];   // x, z, length, height
+// 31mm tall: a 0.5mm lip top and bottom and 0.5mm at each end keep the 32mm panel from falling out the front
 
 module panel_posts() {
     // Two slots, one each side of the window. The panel slides down into them from above,
@@ -59,7 +58,7 @@ module panel_posts() {
     translate([px - 10, d, -ov]) cube([10, 2.4, top + ov]);                          // full-height back lip
 }
 
-// 31mm tall: a 0.5mm lip top and bottom and 2mm at each end keep the 32mm panel from falling out the front
+// 31mm tall: a 0.5mm lip top and bottom and 0.5mm at each end keep the 32mm panel from falling out the front
 win = [panel_x + window_margin, panel_z + 0.5, panel[0] - 2*window_margin, panel[1] - 1];   // x, z, length, height
 
 module window_cut() {
