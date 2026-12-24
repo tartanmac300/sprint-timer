@@ -33,7 +33,6 @@ module corbel(s, dir) {   // s = [x, y, z] block size; dir = which side touches 
 }
 
 // ---------------------------------------------------------------- base
-// 31mm tall: a 0.5mm lip top and bottom and 0.5mm at each end keep the 32mm panel from falling out the front
 
 module panel_posts() {
     // Two slots, one each side of the window. The panel slides down into them from above,
@@ -58,8 +57,8 @@ module panel_posts() {
     translate([px - 10, d, -ov]) cube([10, 2.4, top + ov]);                          // full-height back lip
 }
 
-// 31mm tall: a 0.5mm lip top and bottom and 0.5mm at each end keep the 32mm panel from falling out the front
-win = [panel_x + window_margin, panel_z + 0.5, panel[0] - 2*window_margin, panel[1] - 1];   // x, z, length, height
+// 30mm tall: a 1mm lip top and bottom and 0.5mm at each end keep the 32mm panel from falling out the front
+win = [panel_x + window_margin, panel_z + 1, panel[0] - 2*window_margin, panel[1] - 2];   // x, z, length, height
 
 module window_cut() {
     translate([win[0], -wall - eps, win[1]]) cube([win[2], wall + 2*eps, win[3]]);
@@ -89,13 +88,11 @@ module tray_ledge() {
 }
 
 module switch_pocket() {
+    // The switch lies rocker-up between a side rail and the end wall. Both ends are open for its
+    // cables; the back end has 3.5mm to the wall plus open space above for the cable to bend up.
     s = switch_box;
-    difference() {
-        translate([s[0], s[1], -ov]) cube([s[2] - s[0] + ov, s[3] - s[1], pocket_h + ov]);
-        translate([s[0] + 2, s[1] + 2, 0]) cube([s[2] - s[0] - 2, s[3] - s[1] - 4, pocket_h + eps]);
-        // notches for the cable at each end
-        for (y = [s[1] - eps, s[3] - 2 - eps]) translate([s[0] + 6, y, 1.5]) cube([12, 2 + 2*eps, pocket_h]);
-    }
+    translate([s[0], s[1], -ov]) cube([2, s[3] - s[1], pocket_h + ov]);                       // side rail
+    for (x = [s[0], s[2] - 8]) translate([x, s[3], -ov]) cube([x == s[0] ? 8 : 8 + ov, 1.6, 4 + ov]);   // back corner stops
 }
 
 module buzzer_mount() {

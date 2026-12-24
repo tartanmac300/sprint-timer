@@ -7,9 +7,9 @@ module bought(i) inside() {
   if (i==2) translate([panel_x+panel[0], 7, 15]) cube([21, 6, 10]);                       // pins + 5 plugs
   if (i==3) { translate([-14, sensor_y, sensor_z]) rotate([0,90,0]) cylinder(d=18, h=76);
               for (x=[-6.4, 0]) translate([x, sensor_y, sensor_z]) rotate([0,90,0]) cylinder(d=23.5, h=4, $fn=6); }
-  if (i==4) translate([135, 34, 0]) cube([29, 64, 17]);   // measured 23 Dec: 64x29x17, does not fit the bay yet                                // switch
+    if (i==4) translate([144.5, 31.5, 0]) cube([29, 64, 17]);                               // switch, measured 64x29x17
   if (i==5) translate([82, 18, 0]) cube([50, 12, 20]);                                    // booster plug
-  if (i==6) translate([132, 18, 1]) cube([30, 15.5, 10]);                                   // splitter socket for booster
+  if (i==6) translate([132, 18, 1]) cube([30, 13, 21]);                                     // splitter socket for booster
   if (i==7) translate([board_c[0]-44, board_c[1]-37, tray_o[2]+tray[2]+standoff_h]) cube([88, 74, 17]);  // adapter + ESP32
   if (i==8) translate([104, 53.5, tray_o[2]+tray[2]+standoff_h+11]) cube([28, 8.5, 5.5]); // board USB-C plug
   if (i==9) { translate([buzzer_x[0], in_w-buzzer_standoff-1.6, buzzer_z-6.5]) cube([32.3, 1.6, 13.1]);

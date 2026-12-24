@@ -14,7 +14,7 @@ clear = 0.4;            // general clearance added to pockets
 // ---------- Box ----------
 wall    = 2.4;
 floor_t = 2.4;
-in_l    = 164;          // inside length
+in_l    = 174;          // inside length
 in_w    = 100;          // inside width
 in_h    = 64;           // inside height (floor top to wall top)
 corner_r = 3;
@@ -53,7 +53,7 @@ sensor_z   = 14;                // axis, above the floor top
 sensor_hole = 18 + 0.6;
 
 // ---------- MAX7219 4-in-1 LED panel: 130 x 32 x 15 ----------
-panel   = [130, 32, 13];
+panel   = [130, 32, 14];
 panel_x = 8.5;                  // sensor-end edge of the panel (slot clears the sensor's inner nut)
 panel_z = 4;                    // bottom edge of the panel
 pin_gap = [13, 27];             // z range of the opening for the 5 pins (pin end = USB end)
@@ -67,7 +67,7 @@ buzzer_c  = 121;                // buzzer centre along x
 buzzer_standoff = 9.5;          // wall to PCB
 
 // ---------- On/off switch (303 inline, estimate 60 x 20 x 15) ----------
-switch_box = [139.5, 33.5, 164, 99];   // pocket footprint x0, y0, x1, y1
+switch_box = [142.5, 31, 174, 96.5];   // pocket x0, y0, x1, y1: 29.5 x 65.5 for the 29 x 64 switch (measured 23 Dec)
 pocket_h   = 5;
 
 // ---------- Pole mount (34mm pole) ----------

@@ -1,7 +1,7 @@
 # Timing gate enclosure, version 2
 
 One box design for both gates (start and finish), each with its own LED panel.
-Outside size about 169 × 105 × 69 mm with the lid on (plus an 8 mm drip visor over the window).
+Outside size about 179 × 105 × 69 mm with the lid on (plus an 8 mm drip visor over the window).
 It replaces the 12 December design.
 
 All sizes live in `config.scad`. Change a value, then run `./render.sh` (needs OpenSCAD 2021.01+)
@@ -46,9 +46,9 @@ Pole mount and reflector holder: 4 walls, 40 % gyroid.
   back. Posts under the lid hold it down.
 - **LED panel** slides down into the two slots either side of the window, face against the wall, pins at the USB end; the pin-end slot is open at the end for the pins.
   The 5 plugs and wires bend up and back to the board. A rib under the lid holds the panel down.
-- **On/off switch** lies flat in the open pocket in the USB-end corner, rocker up. Lift the lid to switch.
+- **On/off switch** lies flat, rocker up, between a side rail and the end wall at the USB end (ends open for its cables). Lift the lid to switch.
 - **Charging**: a short USB-C to USB-C cable stays in the bank; tuck its end under the lid.
 - **Buzzer** screws onto the post on the back wall, buzzer facing the grille, pins towards the USB end.
 
-Sizes still from listings or estimates: power bank (100 × 65 × 15), switch (60 × 20 × 15),
+Sizes still from listings or estimates: power bank (100 × 65 × 15), switch (measured 64 × 29 × 17),
 Y splitter and its plugs, buzzer bolt-hole position, reflector slot spacing (28 mm).
