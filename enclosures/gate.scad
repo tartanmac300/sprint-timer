@@ -220,7 +220,7 @@ module tray_spacers() {
 }
 module tray_print() {
     // printed upside down: plate flat on the bed, feet pointing up; spacers alongside
-    translate([0, 0, tray[2]]) mirror([0, 0, 1]) tray_part();
+    translate([0, tray[1], tray[2]]) rotate([180, 0, 0]) tray_part();   // turned over, not mirrored
     translate([10, -10, 0]) tray_spacers();
 }
 
@@ -312,7 +312,7 @@ module assembly() {
 
 if (part == "none") ;
 else if (part == "base") base();
-else if (part == "lid") translate([0, 0, skirt + lid_top]) mirror([0, 0, 1]) lid();
+else if (part == "lid") translate([0, lid_w, skirt + lid_top]) rotate([180, 0, 0]) lid();   // turned over, not mirrored
 else if (part == "tray") tray_print();
 else if (part == "pole_mount") pole_mount();
 else if (part == "reflector_holder") reflector_holder();
