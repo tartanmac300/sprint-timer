@@ -45,7 +45,7 @@ standoff_h  = 5;                // printed spacers under the board
 // ---------- Board tray ----------
 tray   = [98, 80, 2.4];
 tray_o = [16, 18, 28];          // tray corner: x, y, underside height
-tray_feet = [[18, 36], [100, 36], [18, 90], [100, 90]];   // 6x6 feet that stand on the bank
+tray_feet = [[18, 36], [100, 48], [18, 90], [100, 90]];   // 6x6 feet that stand on the bank; [100,48] keeps clear of the board screw at that corner
 
 // ---------- E3F-R2N1 sensor: M18 x 76 long, nut 23.5 across corners ----------
 sensor_y   = 25;                // axis, from the front wall
@@ -88,5 +88,5 @@ refl_slots = 28;                // slot centres apart (estimate from photo)
 out_l = in_l + 2*wall;
 out_w = in_w + 2*wall;
 out_h = in_h + floor_t;
-// beam height above the top of the pole (the pole top sits against the mount flange)
-beam_above_pole = mount_t + floor_t + sensor_z;
+// beam height above the top of the pole
+beam_above_pole = floor_t + sensor_z;   // the pole runs through the flange right up to the box floor

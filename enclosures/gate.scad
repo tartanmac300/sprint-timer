@@ -96,9 +96,16 @@ module switch_pocket() {
 }
 
 module buzzer_mount() {
-    translate([buzzer_hole_x, in_w + ov, buzzer_z]) rotate([90, 0, 0]) difference() {
-        cylinder(d = 7, h = buzzer_standoff + ov);
-        translate([0, 0, 1 + ov]) cylinder(d = m3_tap, h = buzzer_standoff);
+    difference() {
+        union() {
+            translate([buzzer_hole_x, in_w + ov, buzzer_z]) rotate([90, 0, 0]) cylinder(d = 7, h = buzzer_standoff + ov);
+            // 45 deg gusset under the post so it prints without sagging
+            hull() {
+                translate([buzzer_hole_x - 1.5, in_w - buzzer_standoff + 1, buzzer_z - 3]) cube([3, buzzer_standoff - 1 + ov, 0.1]);
+                translate([buzzer_hole_x - 1.5, in_w - 0.1, buzzer_z - 3 - buzzer_standoff + 1]) cube([3, 0.1 + ov, 0.1]);
+            }
+        }
+        translate([buzzer_hole_x, in_w - buzzer_standoff - eps, buzzer_z]) rotate([-90, 0, 0]) cylinder(d = m3_tap, h = buzzer_standoff - 1);
     }
 }
 module buzzer_grille() {
@@ -232,7 +239,7 @@ module socket_tube(depth = socket_depth) {
     difference() {
         union() {
             cylinder(d = socket_od, h = depth);
-            translate([socket_od/2 - 2, -5, 8]) cube([6, 10, 12]);
+            hull() { translate([socket_od/2 - 2, -5, 8]) cube([6, 10, 12]); translate([socket_od/2 - 2, -5, 4]) cube([2, 10, 1]); }   // 45 deg underside
         }
         translate([0, 0, -eps]) cylinder(d = socket_id, h = depth + 2*eps);
         translate([0, 0, -eps]) cylinder(d1 = socket_id + 2, d2 = socket_id, h = 2);
@@ -252,7 +259,7 @@ module pole_mount() {
         }
         for (dx = [-1, 1], dy = [-1, 1]) translate([dx*mount_pitch[0]/2, dy*mount_pitch[1]/2, -eps]) {
             cylinder(d = m3_hole, h = mount_t + 2*eps);
-            translate([0, 0, mount_t - m3_nut_t]) nut_trap(m3_nut_t + eps);
+            translate([0, 0, -eps]) nut_trap(m3_nut_t + eps);   // on the face against the box floor: clear of the tube, prints on the bed
         }
         // the pole runs right up to the flange
         translate([0, 0, -eps]) cylinder(d = socket_id, h = mount_t + 2*eps);
@@ -267,7 +274,17 @@ module reflector_holder() {
     py = socket_od/2 - 1;                                   // plate front face sits just outside the tube
     union() {
         socket_tube();
-        translate([0, 0, socket_depth - ov]) cylinder(d = socket_od, h = mount_t + ov);
+        // roof over the bore: a 45 degree cone, so nothing bridges the 34mm hole
+        translate([0, 0, socket_depth - ov]) difference() {
+            cylinder(d = socket_od, h = socket_id/2 + mount_t + ov);
+            translate([0, 0, -eps]) cylinder(d1 = socket_id, d2 = 0, h = socket_id/2);
+        }
+        // 45 degree flare from the tube out to the plate wings and gussets
+        difference() { intersection() {
+            fr = sqrt(pow(pw/2, 2) + pow(socket_od/2, 2)) - (socket_od - 1)/2 + 1;   // flare reach out to the plate corners
+            translate([0, 0, socket_depth - ov - fr]) cylinder(d1 = socket_od - 1, d2 = socket_od - 1 + 2*(fr + 2), h = fr + 2);
+            translate([-pw/2, -socket_od/2, 0]) cube([pw, socket_od/2 + py, socket_depth + ov]);
+        } translate([0, 0, -eps]) cylinder(d = socket_id, h = socket_depth + ov + 2*eps); }
         translate([0, 0, socket_depth - ov]) difference() {
             translate([-pw/2, py - pt, 0]) cube([pw, pt, mount_t + tab_c + 12]);
             for (x = [-refl_slots/2, refl_slots/2]) hull() for (z = [tab_c - 6, tab_c + 6])

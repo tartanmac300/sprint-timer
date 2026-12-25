@@ -27,7 +27,7 @@ Pole mount and reflector holder: 4 walls, 40 % gyroid.
 
 ## Hardware (per gate)
 
-- 4 × M3 × 10 screws + nuts: pole mount to box floor (heads inside, nuts in the flange)
+- 4 × M3 × 10 screws + nuts: pole mount to box floor (heads inside the box; push the nuts into the hex pockets on the flat face of the flange first)
 - 2 × M3 × 16 thumb screws + nuts: lid (nuts slide into the slots in the two corner bosses)
 - 4 × M3 × 12 screws + nuts: board onto the tray (screw, board, spacer, tray, nut in the trap underneath)
 - 1 × M3 × 8 screw: buzzer onto its post on the back wall (cuts its own thread)
