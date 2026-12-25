@@ -1,6 +1,7 @@
 // ESP-NOW messages between the start and finish gates.
 //
-//   finish -> all   PING      every 250 ms: finish clock t1, armed flag, sensor setting
+//   finish -> all   PING      every 250 ms: finish clock t1, armed flag, sensor setting,
+//                             and what the start panel shows (sent at once if it changes)
 //   start  -> finish PONG     reply: t1, start clock t2 when the ping arrived, beam state
 //   start  -> finish BREAK    start beam broken at start-clock time t (resent until acked)
 //   finish -> start  BREAK_ACK
@@ -27,6 +28,11 @@ struct PingMsg {
   uint64_t t1;
   uint8_t armed;
   uint8_t sensorInvert;
+  uint8_t brightness;
+  uint8_t showMode;   // DisplayInfo::Mode: Message or Result
+  uint8_t showWords;  // DisplayInfo::words
+  uint32_t showTimeMs;
+  char showText[25];  // names are up to 24 characters
 };
 
 struct PongMsg {
@@ -35,12 +41,14 @@ struct PongMsg {
   uint64_t t2;
   uint8_t broken;
   uint8_t blocked;
+  uint64_t brokenSince;  // start clock, 0 if the beam is clear
 };
 
 struct BreakMsg {
   MsgHeader h;
   uint32_t id;
   uint64_t t;
+  uint8_t test;  // 1 = BOOT button or the app's "Test start", not the beam
 };
 
 struct BreakAckMsg {
@@ -58,8 +66,9 @@ struct RxPacket {
   uint64_t at;
   uint8_t mac[6];
   uint8_t len;
-  uint8_t data[32];
+  uint8_t data[64];
 };
+static_assert(sizeof(PingMsg) <= sizeof(RxPacket::data), "PingMsg must fit in RxPacket");
 
 inline bool validMsg(const uint8_t* data, int len, uint8_t type, int size) {
   if (len != size) return false;

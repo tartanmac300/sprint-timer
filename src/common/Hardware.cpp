@@ -51,7 +51,7 @@ void BeamSensor::setInvert(bool invert) {
   filter_.onEdge(levelIsBroken(digitalRead(pin_)), esp_timer_get_time());
 }
 
-bool BeamSensor::poll(uint64_t now, uint64_t* breakAt) {
+bool BeamSensor::poll(uint64_t now, uint64_t* breakAt, bool* simulated) {
   for (;;) {
     Edge e;
     portENTER_CRITICAL(&edgeMux);
@@ -76,7 +76,7 @@ bool BeamSensor::poll(uint64_t now, uint64_t* breakAt) {
       filter_.inject(now);
     }
   }
-  return filter_.poll(now, breakAt);
+  return filter_.poll(now, breakAt, simulated);
 }
 
 // ---------------------------------------------------------------- Buzzer

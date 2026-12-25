@@ -73,6 +73,7 @@ std::string errorJson(const char* msg) {
 void Brain::begin(uint64_t now) {
   load();
   if (session_.id && session_.next == 0 && !sessionComplete()) advanceNext(0);
+  oldSession_ = session_.id && session_.next == 0;
   enterReady(now);
 }
 
@@ -92,6 +93,8 @@ void Brain::load() {
     c.minRunMs = d["minRunMs"] | c.minRunMs;
     c.maxRunMs = d["maxRunMs"] | c.maxRunMs;
     c.cooldownMs = d["cooldownMs"] | c.cooldownMs;
+    // The default was 3000 before version 2: move boards that kept it to the new one.
+    if ((d["v"] | 1) < 2 && c.cooldownMs == 3000) c.cooldownMs = Settings().cooldownMs;
     c.brightness = d["brightness"] | c.brightness;
     c.defaultDistance = d["defaultDistance"] | c.defaultDistance;
   }
@@ -163,6 +166,7 @@ void Brain::load() {
 void Brain::saveSettings() {
   JsonDocument d;
   const Settings& c = settings_;
+  d["v"] = 2;
   d["apSsid"] = c.apSsid;
   d["apPass"] = c.apPass;
   d["homeSsid"] = c.homeSsid;
@@ -304,18 +308,17 @@ uint32_t Brain::epochNow(uint64_t now) const {
 void Brain::enterReady(uint64_t now) {
   phase_ = Ready;
   runner_ = 0;
-  host_.armedChanged(true);
   updateDisplay();
   broadcastState(now);
 }
 
-void Brain::onStartBreak(uint64_t t, uint64_t now) {
+void Brain::onStartBreak(uint64_t t, uint64_t now, bool test) {
   if (phase_ != Ready) return;
+  if (!test && !session_.next) return;  // no session, or everyone has finished
   if (t > now) t = now;  // clock estimate can't put the start in the future
   phase_ = Running;
   startUs_ = t;
   runner_ = session_.id ? session_.next : 0;
-  host_.armedChanged(false);
   updateDisplay();
   broadcastState(now);
 }
@@ -332,6 +335,7 @@ void Brain::onFinishBreak(uint64_t t, uint64_t now) {
 void Brain::finishRun(uint32_t timeMs, uint64_t now) {
   phase_ = Result;
   resultAt_ = now;
+  oldSession_ = false;
 
   Recent rec{0, runner_, timeMs, 0, false};
   if (runner_ && session_.id) {
@@ -372,33 +376,72 @@ void Brain::tick(uint64_t now) {
   }
 }
 
-void Brain::setGates(const GateStatus& start, const GateStatus& finish) {
+void Brain::setGates(const GateStatus& start, const GateStatus& finish, uint64_t now) {
   bool changed = start != start_ || finish != finish_;
   start_ = start;
   finish_ = finish;
   if (changed) host_.broadcast(gatesJson());
+
+  // The break that started this run never cleared, so the gate was knocked or
+  // something is in the way: a sprinter is through the beam in a moment. A
+  // later break (the next runner stepping up too close) doesn't count.
+  const uint64_t slack = 100000;
+  if (phase_ == Running && start_.linked && start_.blocked &&
+      start_.brokenSinceUs + slack >= startUs_ && start_.brokenSinceUs <= startUs_ + slack) {
+    host_.beep(Beep::Error);
+    enterReady(now);
+  } else if (changed) {
+    updateDisplay();
+  }
 }
 
-void Brain::updateDisplay() {
+DisplayInfo Brain::beamStatus(const GateStatus& gate) const {
   DisplayInfo di;
+  di.text = gate.broken ? "NO BEAM" : "BEAM OK";
+  di.words = true;
+  return di;
+}
+
+// Works out what both panels show, and tells the host about any change.
+void Brain::updateDisplay() {
+  DisplayInfo fin, sta;
   switch (phase_) {
     case Ready:
-      di.mode = DisplayInfo::Message;
-      if (session_.id && session_.next) di.text = playerName(session_.next);
-      else if (session_.id && sessionComplete()) di.text = "DONE";
-      else di.text = "READY";
+      if (session_.next) {
+        fin.text = sta.text = playerName(session_.next);
+        // Don't send anyone off on a gate that won't trigger.
+        if (start_.blocked || finish_.blocked) {
+          sta.text = start_.blocked ? "CHECK BEAM" : "CHECK FINISH";
+          sta.words = true;
+        }
+      } else if (session_.id && !oldSession_) {
+        fin.text = sta.text = "DONE";
+      } else {  // setting up: help line up the sensors
+        fin = beamStatus(finish_);
+        sta = beamStatus(start_);
+      }
       break;
     case Running:
-      di.mode = DisplayInfo::Running;
-      di.startUs = startUs_;
+      fin.mode = DisplayInfo::Running;
+      fin.startUs = startUs_;
+      sta.text = "WAIT";
       break;
     case Result:
-      di.mode = DisplayInfo::Result;
-      di.timeMs = last_.timeMs;
-      di.pb = last_.pb && last_.runId;
+      fin.mode = sta.mode = DisplayInfo::Result;
+      fin.timeMs = sta.timeMs = last_.timeMs;
+      fin.pb = last_.pb && last_.runId;  // the start panel only shows the time to beat
       break;
   }
-  host_.display(di);
+  if (!everShown_ || !(fin == shown_)) host_.display(fin);
+  if (!everShown_ || !(sta == startShown_)) host_.startDisplay(sta);
+  shown_ = fin;
+  startShown_ = sta;
+  everShown_ = true;
+
+  if (armed() != wasArmed_) {
+    wasArmed_ = armed();
+    host_.armedChanged(wasArmed_);
+  }
 }
 
 // ---------------------------------------------------------------- JSON out
@@ -553,6 +596,7 @@ std::string Brain::handleCommand(const std::string& json, uint64_t now) {
     session_.distance = dist;
     session_.runsPer = d["runsPer"] | 1;
     session_.players = ids;
+    oldSession_ = false;
     advanceNext(0);
     recent_.clear();
     haveLast_ = false;

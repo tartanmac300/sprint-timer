@@ -78,7 +78,17 @@ void Display::update(uint64_t nowUs) {
       size_t i = 0;
       for (; i < sizeof(buf_) - 1 && info_.text[i]; i++) buf_[i] = toupper((unsigned char)info_.text[i]);
       buf_[i] = 0;
-      showText(buf_);
+      char* space = info_.words ? strchr(buf_, ' ') : nullptr;
+      if (space) {  // two words: flash them in turn, 0.7 s each
+        if (lastMs_ == 0 || ms - lastMs_ >= 700) {
+          word_ = lastMs_ == 0 ? 0 : !word_;
+          lastMs_ = ms ? ms : 1;
+        }
+        *space = 0;
+        showText(word_ ? space + 1 : buf_);
+      } else {
+        showText(buf_);
+      }
       break;
     }
     case DisplayInfo::Running:

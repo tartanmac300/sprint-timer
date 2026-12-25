@@ -8,7 +8,7 @@
 #define PIN_BOOT_BUTTON 0  // the board's BOOT button: press = simulated beam break
 #define PIN_RGB_LED 48     // onboard RGB LED (some boards use 38: change here)
 
-// Finish unit only: MAX7219 4-in-1 LED matrix (driven by software SPI).
+// MAX7219 4-in-1 LED matrix, wired the same on both gates (driven by software SPI).
 #define PIN_MATRIX_DIN 11  // MOSI
 #define PIN_MATRIX_CLK 12  // SCK
 #define PIN_MATRIX_CS 10
@@ -18,10 +18,11 @@
 #define MATRIX_HARDWARE MD_MAX72XX::FC16_HW
 
 // ---- Sensor ----
-// The E3F-R2N1 is NPN normally-open: it pulls the signal wire to GND while
-// the beam is broken, and the ESP32's internal pull-up holds it high when
-// the beam is clear. If the app shows the beam the wrong way round, tick
-// "Invert sensor" in the app's settings (no reflashing needed).
+// The E3F-R2N1 is NPN normally-open: its signal wire is pulled to GND while the
+// beam is broken. When the beam is clear the wire sits at 12 V, so it must go
+// through a diode (docs/wiring.md), and the ESP32's internal pull-up holds the
+// pin high. If the app shows the beam the wrong way round, tick "Invert sensor"
+// in the app's settings (no reflashing needed).
 #define SENSOR_BROKEN_LEVEL LOW
 
 // ---- Radio ----

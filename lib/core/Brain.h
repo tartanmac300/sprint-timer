@@ -22,6 +22,11 @@ struct DisplayInfo {
   uint64_t startUs = 0;  // Running: when the clock started
   uint32_t timeMs = 0;   // Result: the time
   bool pb = false;       // Result: a new personal best
+  bool words = false;    // Message: too wide to fit, so flash one word at a time
+  bool operator==(const DisplayInfo& o) const {
+    return mode == o.mode && text == o.text && startUs == o.startUs && timeMs == o.timeMs &&
+           pb == o.pb && words == o.words;
+  }
 };
 
 struct GateStatus {
@@ -29,6 +34,7 @@ struct GateStatus {
   bool broken = false;   // beam currently broken
   bool blocked = false;  // beam broken for a long time (misaligned?)
   uint32_t syncErrUs = 0;
+  uint64_t brokenSinceUs = 0;  // when the current break began (finish clock), 0 if clear
   bool operator!=(const GateStatus& o) const {
     return linked != o.linked || broken != o.broken || blocked != o.blocked;
   }
@@ -44,7 +50,7 @@ struct Settings {
   bool sensorInvert = false;  // flip if the sensor reports broken/clear the wrong way round
   uint32_t minRunMs = 1500;   // finish breaks sooner than this after the start are ignored
   uint32_t maxRunMs = 30000;  // a run with no finish after this is cancelled
-  uint32_t cooldownMs = 3000; // time the result stays up before re-arming
+  uint32_t cooldownMs = 2000; // time the result stays up before re-arming
   uint8_t brightness = 4;     // LED display 0-15
   uint16_t defaultDistance = 30;
 };
@@ -79,7 +85,8 @@ class BrainHost {
   virtual void broadcast(const std::string& msg) = 0;
   virtual void beep(Beep) {}
   virtual void armedChanged(bool) {}
-  virtual void display(const DisplayInfo&) {}
+  virtual void display(const DisplayInfo&) {}       // the finish gate's panel
+  virtual void startDisplay(const DisplayInfo&) {}  // the start gate's panel
   virtual void simulateStart() {}
   virtual void simulateFinish() {}
   virtual void requestSync() {}
@@ -97,17 +104,22 @@ class Brain {
   // A message from the phone. Returns a reply for that phone only, or "".
   std::string handleCommand(const std::string& json, uint64_t now);
 
-  void onStartBreak(uint64_t t, uint64_t now);
+  // Beam breaks only start the clock while a session has someone up next.
+  // test = a simulated break (app or BOOT button), which always works.
+  void onStartBreak(uint64_t t, uint64_t now, bool test = false);
   void onFinishBreak(uint64_t t, uint64_t now);
   void tick(uint64_t now);
-  void setGates(const GateStatus& start, const GateStatus& finish);
+  void setGates(const GateStatus& start, const GateStatus& finish, uint64_t now);
 
   std::string stateJson(uint64_t now) const;
   std::string gatesJson() const;
   std::string exportCsv() const;  // every run, for download / backup
 
   Phase phase() const { return phase_; }
-  bool armed() const { return phase_ == Ready; }
+  // The next runner can go: someone is up next and neither beam is blocked.
+  bool armed() const {
+    return phase_ == Ready && session_.next && !start_.blocked && !finish_.blocked;
+  }
   const Settings& settings() const { return settings_; }
   const Session& session() const { return session_; }
   const std::vector<Run>& runs() const { return runs_; }
@@ -144,6 +156,7 @@ class Brain {
   void finishRun(uint32_t timeMs, uint64_t now);
   void broadcastState(uint64_t now);
   void updateDisplay();
+  DisplayInfo beamStatus(const GateStatus& gate) const;
   void advanceNext(uint32_t after);
   bool sessionComplete() const;
   int runsInSession(uint32_t player) const;
@@ -175,6 +188,11 @@ class Brain {
   Recent last_{};
 
   GateStatus start_, finish_;
+
+  DisplayInfo shown_, startShown_;  // what the two panels were last told to show
+  bool everShown_ = false;
+  bool wasArmed_ = false;
+  bool oldSession_ = false;  // finished before the last power-on: show setup, not "DONE"
 
   uint64_t epochMsAtSet_ = 0;
   uint64_t epochSetAtUs_ = 0;

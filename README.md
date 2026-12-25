@@ -2,7 +2,7 @@
 
 DIY wireless sprint timing gates for team sessions: a **start gate** and a **finish gate**,
 each an ESP32-S3 with a retro-reflective beam sensor. Times show on the finish gate's LED
-display and live on an Android phone, with session leaderboards, personal bests and full
+display, the start gate's display shows who's next, and everything is live on an Android phone, with session leaderboards, personal bests and full
 history per player, synced to Google Sheets at home.
 
 | | |
@@ -26,8 +26,8 @@ board to simulate a beam break, or use **Test start / Test finish** in the app.
 
 ```
 src/start/      start gate firmware
-src/finish/     finish gate firmware (hotspot, web server, LED display, Sheets sync)
-src/common/     pins (Config.h), radio messages, sensor/buzzer/LED drivers
+src/finish/     finish gate firmware (hotspot, web server, Sheets sync)
+src/common/     pins (Config.h), radio messages, sensor/buzzer/LED/display drivers
 lib/core/       hardware-free logic: clock sync, trigger lockout, runs, sessions, history
 web/index.html  the phone app (built into the finish gate firmware)
 google-sheets/  Apps Script that receives runs

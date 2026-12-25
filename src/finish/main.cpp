@@ -8,7 +8,7 @@
 //
 // Status LED:  blue blinking = start gate not connected
 //              green         = ready for the next runner
-//              white (dim)   = run in progress / result showing
+//              white (dim)   = no session / run in progress / result showing
 //              red           = this gate's beam broken / misaligned
 //              purple        = syncing to Google Sheets
 #include <Arduino.h>
@@ -57,6 +57,8 @@ static GateStatus startStatus;
 static uint32_t lastBreakId = 0;
 static bool haveBreakId = false;
 static uint32_t lastPingMs = 0;
+static DisplayInfo startPanel;  // what the start gate's panel should show
+static bool pingNow = false;    // it changed: don't wait for the next ping
 static uint32_t lastGatesMs = 0;
 static bool syncRequested = false;
 static bool syncing = false;
@@ -66,6 +68,10 @@ class Host : public BrainHost {
   void broadcast(const std::string& msg) override { ws.textAll(msg.c_str(), msg.size()); }
   void beep(Beep b) override { buzzer.play(b); }
   void display(const DisplayInfo& d) override { ::display.show(d); }
+  void startDisplay(const DisplayInfo& d) override {
+    startPanel = d;
+    pingNow = true;
+  }
   void simulateStart() override {
     if (!haveStart) return;
     SimMsg m = {{LINK_MAGIC, MSG_SIM}};
@@ -235,6 +241,7 @@ static void handlePacket(const RxPacket& p) {
     lastPongUs = p.at;
     startStatus.broken = m->broken;
     startStatus.blocked = m->blocked;
+    startStatus.brokenSinceUs = m->brokenSince ? clockSync.toLocal(m->brokenSince, p.at) : 0;
   } else if (type == MSG_BREAK && validMsg(p.data, p.len, MSG_BREAK, sizeof(BreakMsg))) {
     const BreakMsg* m = (const BreakMsg*)p.data;
     BreakAckMsg ack = {{LINK_MAGIC, MSG_BREAK_ACK}, m->id};
@@ -250,7 +257,7 @@ static void handlePacket(const RxPacket& p) {
     uint64_t t = clockSync.toLocal(m->t, now);
     Serial.printf("Start break, %lld us ago (sync error <= %u us)\n", (long long)(now - t),
                   (unsigned)clockSync.errorUs(now));
-    brain.onStartBreak(t, now);
+    brain.onStartBreak(t, now, m->test);
   }
 }
 
@@ -259,6 +266,11 @@ static void sendPing() {
   m.h = {LINK_MAGIC, MSG_PING};
   m.armed = brain.armed();
   m.sensorInvert = brain.settings().sensorInvert;
+  m.brightness = brain.settings().brightness;
+  m.showMode = startPanel.mode;
+  m.showWords = startPanel.words;
+  m.showTimeMs = startPanel.timeMs;
+  strncpy(m.showText, startPanel.text.c_str(), sizeof(m.showText) - 1);
   m.t1 = esp_timer_get_time();
   Radio::send(nullptr, &m, sizeof(m));
 }
@@ -303,7 +315,8 @@ void loop() {
   std::unique_lock<std::recursive_mutex> g(brainLock);
   uint64_t now = esp_timer_get_time();
 
-  if (millis() - lastPingMs >= PING_INTERVAL_MS) {
+  if (pingNow || millis() - lastPingMs >= PING_INTERVAL_MS) {
+    pingNow = false;
     lastPingMs = millis();
     sendPing();
   }
@@ -343,7 +356,7 @@ void loop() {
     GateStatus fin;
     fin.broken = sensor.broken();
     fin.blocked = sensor.blocked(now);
-    brain.setGates(startStatus, fin);
+    brain.setGates(startStatus, fin, now);
   }
 
   if (syncRequested) {
