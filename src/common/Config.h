@@ -18,11 +18,11 @@
 #define MATRIX_HARDWARE MD_MAX72XX::FC16_HW
 
 // ---- Sensor ----
-// The E3F-R2N1 is NPN normally-open. Its signal wire sits at 12 V when the beam
-// is clear, so it needs a diode before the pin (docs/wiring.md). It pulls the signal wire to GND while
-// the beam is broken, and the ESP32's internal pull-up holds it high when
-// the beam is clear. If the app shows the beam the wrong way round, tick
-// "Invert sensor" in the app's settings (no reflashing needed).
+// The E3F-R2N1 is NPN normally-open: its signal wire is pulled to GND while the
+// beam is broken. When the beam is clear the wire sits at 12 V, so it must go
+// through a diode (docs/wiring.md), and the ESP32's internal pull-up holds the
+// pin high. If the app shows the beam the wrong way round, tick "Invert sensor"
+// in the app's settings (no reflashing needed).
 #define SENSOR_BROKEN_LEVEL LOW
 
 // ---- Radio ----
