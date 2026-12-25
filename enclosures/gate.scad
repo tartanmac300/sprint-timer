@@ -176,7 +176,7 @@ module lid() {
             translate([lid_o, lid_o, skirt]) {
                 // posts that press the tray's corners
                 h = in_h - (tray_o[2] + tray[2]) - 0.3;
-                for (p = [[16, 18, 4, 4], [110, 18, 4, 4], [16, 95, 4, 3], [62, 95, 4, 3]])
+                for (p = [[16, 18, 4, 4], [110, 18, 4, 4], [16, 95, 4, 3], [110, 95, 4, 3]])
                     translate([p[0], p[1], -h]) cube([p[2], p[3], h + ov]);
                 // rib that rests on the LED panel's top edge
                 rh = in_h - (panel_z + panel[1]) - 0.3;
