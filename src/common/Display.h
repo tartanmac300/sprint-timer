@@ -1,5 +1,5 @@
-// The finish gate's 32x8 LED matrix.
-//   Ready:   next runner's name (scrolls if too long), "READY" or "DONE"
+// A gate's 32x8 LED matrix. Brain::updateDisplay() decides what each gate shows.
+//   Message: a name or status (scrolls if too long, or flashes word by word)
 //   Running: running clock in tenths, e.g. "4.3"
 //   Result:  the time in hundredths, e.g. "4.37"; alternates with "PB!" for a personal best
 #pragma once
@@ -26,4 +26,5 @@ class Display {
   uint32_t lastRefreshMs_ = 0;
   uint8_t brightness_ = 4;
   bool pbPhase_ = false;
+  uint8_t word_ = 0;  // Message with words set: which one is showing
 };

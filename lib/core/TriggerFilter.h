@@ -28,38 +28,42 @@ class TriggerFilter {
       pending_ = true;
     } else if (pending_) {
       // Beam cleared again. Keep the break only if it lasted long enough.
-      if (t - brokenSince_ >= confirmUs) confirm(brokenSince_);
+      if (t - brokenSince_ >= confirmUs) confirm(brokenSince_, false);
       pending_ = false;
     }
   }
 
   // Call often. Returns true (and the break time) when a trigger is confirmed.
-  bool poll(uint64_t now, uint64_t* triggerAt) {
+  // *simulated says whether it came from inject() rather than the beam.
+  bool poll(uint64_t now, uint64_t* triggerAt, bool* simulated = nullptr) {
     if (pending_ && broken_ && now - brokenSince_ >= confirmUs) {
       pending_ = false;
-      confirm(brokenSince_);
+      confirm(brokenSince_, false);
     }
     if (ready_) {
       ready_ = false;
       *triggerAt = readyAt_;
+      if (simulated) *simulated = readySim_;
       return true;
     }
     return false;
   }
 
   // Simulated break (test button). Still obeys the lockout.
-  void inject(uint64_t t) { confirm(t); }
+  void inject(uint64_t t) { confirm(t, true); }
 
   bool broken() const { return broken_; }
+  uint64_t brokenSince() const { return broken_ ? brokenSince_ : 0; }
   bool blocked(uint64_t now) const { return broken_ && now - brokenSince_ >= blockedUs; }
 
  private:
-  void confirm(uint64_t t) {
+  void confirm(uint64_t t, bool simulated) {
     if (hasTriggered_ && t - lastTrigger_ < lockoutUs) return;
     hasTriggered_ = true;
     lastTrigger_ = t;
     ready_ = true;
     readyAt_ = t;
+    readySim_ = simulated;
   }
 
   bool broken_ = false;
@@ -69,4 +73,5 @@ class TriggerFilter {
   uint64_t lastTrigger_ = 0;
   bool ready_ = false;
   uint64_t readyAt_ = 0;
+  bool readySim_ = false;
 };

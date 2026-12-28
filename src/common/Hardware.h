@@ -13,10 +13,12 @@ class BeamSensor {
   void begin(uint8_t pin, bool invert);
   void setInvert(bool invert);
   // Call every loop. Returns true with the break time when the beam is broken.
-  bool poll(uint64_t now, uint64_t* breakAt);
+  // *simulated is set for the BOOT button and simulate().
+  bool poll(uint64_t now, uint64_t* breakAt, bool* simulated = nullptr);
   void simulate(uint64_t t) { filter_.inject(t); }
   bool broken() const { return filter_.broken(); }
   bool blocked(uint64_t now) const { return filter_.blocked(now); }
+  uint64_t brokenSince() const { return filter_.brokenSince(); }
 
  private:
   bool levelIsBroken(int level) const { return (level == SENSOR_BROKEN_LEVEL) != invert_; }

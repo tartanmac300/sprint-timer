@@ -105,7 +105,7 @@
       <button id="btnBig" class="secondary">Big screen</button>
     </div>
     <div id="noSession" class="card hidden">
-      <b>No session running.</b> Runs are timed but not saved.
+      <b>No session running.</b> The gates start timing once you start a session.
       <div class="row" style="margin-top:8px"><button onclick="showTab('session')">Start a session</button></div>
     </div>
     <div id="nextCard" class="card hidden">
@@ -342,7 +342,7 @@ function renderLive() {
     $("heroLabel").textContent = "Ready";
     if (sess && sess.next) { $("heroBig").textContent = name(sess.next); $("heroSub").textContent = "is up next · " + sess.distance + " m"; }
     else if (sess && sess.complete) { $("heroBig").textContent = "Done!"; $("heroSub").textContent = "Everyone has finished. Tap a player below for an extra run."; }
-    else { $("heroBig").textContent = "Go when ready"; $("heroSub").textContent = sess ? "Pick who's next below" : "Test run: not saved"; }
+    else { $("heroLabel").textContent = "Setting up"; $("heroBig").textContent = "No session"; $("heroSub").textContent = "Line up the beams, then start a session"; }
   } else if (S.phase === "running") {
     $("heroLabel").textContent = S.runner ? name(S.runner) + " running" : "Running";
     $("heroSub").textContent = "";
@@ -390,7 +390,7 @@ function renderBig() {
     $("bigPb").textContent = S.last.pb ? "NEW PB!" : "";
   } else {
     $("bigWho").textContent = "Up next";
-    $("bigT").textContent = sess && sess.next ? name(sess.next) : "Ready";
+    $("bigT").textContent = sess && sess.next ? name(sess.next) : sess ? "Done!" : "No session";
     $("bigPb").textContent = "";
   }
   $("bigT").style.fontSize = S.phase === "ready" ? "14vw" : "";
